@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // CONFIGURATION
     // =====================================
 
+    const API = "/api";
+
     const services = [
         {
             id: "haircut",
@@ -26,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     ];
 
-    // Час роботи. Не змінюємо інтервали.
     const times = [
         "09:00", "10:00", "11:00",
         "12:00", "13:00", "14:00",
@@ -42,20 +43,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     // =====================================
-    // DEMO AVAILABILITY
+    // CLOSED DATES
     // =====================================
 
-    // Тимчасові зайняті години для демонстрації.
-    // Пізніше ці дані можна буде отримувати з бази даних.
-
-    const demoOccupiedTimes = [
-        "10:00",
-        "13:00",
-        "16:00"
-    ];
-
-    // Дати, коли барбершоп не працює.
     // Формат: YYYY-MM-DD
+    // Пізніше тут можна буде налаштувати вихідні дні.
+
     const closedDates = new Set([]);
 
     function getDateKey(date) {
@@ -64,12 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const day = String(date.getDate()).padStart(2, "0");
 
         return `${year}-${month}-${day}`;
-    }
-
-    function isOccupied(date, time) {
-        if (!date) return false;
-
-        return demoOccupiedTimes.includes(time);
     }
 
     function isClosed(date) {
@@ -84,6 +71,11 @@ document.addEventListener("DOMContentLoaded", () => {
         service: null,
         date: null,
         time: null,
+        bookedTimes: new Set(),
+        availabilityStatus: "idle",
+        availabilityRequest: 0,
+        submitting: false,
+
         month: new Date(
             new Date().getFullYear(),
             new Date().getMonth(),
@@ -101,6 +93,86 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
+    function sameDate(a, b) {
+        return a &&
+            b &&
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate();
+    }
+
+    function formatDate(date) {
+        return new Intl.DateTimeFormat("uk-UA", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).format(date);
+    }
+
+    // =====================================
+    // API: LOAD AVAILABILITY
+    // =====================================
+
+    async function loadAvailability(date) {
+        if (!date) return;
+
+        const dateKey = getDateKey(date);
+        const requestId = ++state.availabilityRequest;
+
+        state.availabilityStatus = "loading";
+        state.bookedTimes = new Set();
+        state.time = null;
+
+        renderTimes();
+
+        try {
+            const response = await fetch(
+                `${API}/availability?date=${encodeURIComponent(dateKey)}`,
+                {
+                    method: "GET",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            // Ігноруємо застарілі відповіді.
+            if (requestId !== state.availabilityRequest) {
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.error || "Не вдалося завантажити час."
+                );
+            }
+
+            state.bookedTimes = new Set(
+                Array.isArray(result.bookedTimes)
+                    ? result.bookedTimes
+                    : []
+            );
+
+            state.availabilityStatus = "loaded";
+
+            renderTimes();
+
+        } catch (error) {
+            if (requestId !== state.availabilityRequest) {
+                return;
+            }
+
+            console.error("Availability error:", error);
+
+            state.availabilityStatus = "error";
+
+            renderTimes();
+        }
+    }
+
     // =====================================
     // MOBILE NAVIGATION
     // =====================================
@@ -111,7 +183,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (menuButton && navigation) {
 
         menuButton.addEventListener("click", () => {
-
             const opened = navigation.classList.toggle("active");
 
             menuButton.textContent = opened ? "✕" : "☰";
@@ -120,36 +191,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 "aria-expanded",
                 String(opened)
             );
-
         });
 
         navigation.querySelectorAll("a").forEach(link => {
-
             link.addEventListener("click", () => {
-
                 navigation.classList.remove("active");
-
                 menuButton.textContent = "☰";
 
-                menuButton.setAttribute("aria-expanded", "false");
-
+                menuButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
             });
-
         });
 
         document.addEventListener("click", event => {
-
             if (
                 !event.target.closest(".header") &&
                 navigation.classList.contains("active")
             ) {
                 navigation.classList.remove("active");
                 menuButton.textContent = "☰";
-                menuButton.setAttribute("aria-expanded", "false");
+
+                menuButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
             }
-
         });
-
     }
 
     // =====================================
@@ -161,27 +230,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const serviceSelected = document.querySelector("#service-selected");
 
     function closeServiceMenu() {
-
         if (!serviceOptions || !serviceTrigger) return;
 
         serviceOptions.hidden = true;
-
         serviceTrigger.classList.remove("is-open");
 
-        serviceTrigger.setAttribute("aria-expanded", "false");
-
+        serviceTrigger.setAttribute(
+            "aria-expanded",
+            "false"
+        );
     }
 
     function openServiceMenu() {
-
         if (!serviceOptions || !serviceTrigger) return;
 
         serviceOptions.hidden = false;
-
         serviceTrigger.classList.add("is-open");
 
-        serviceTrigger.setAttribute("aria-expanded", "true");
-
+        serviceTrigger.setAttribute(
+            "aria-expanded",
+            "true"
+        );
     }
 
     if (serviceTrigger && serviceOptions && serviceSelected) {
@@ -204,13 +273,11 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
 
         serviceTrigger.addEventListener("click", () => {
-
             if (serviceOptions.hidden) {
                 openServiceMenu();
             } else {
                 closeServiceMenu();
             }
-
         });
 
         serviceOptions.querySelectorAll(".service-option").forEach(button => {
@@ -226,28 +293,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 serviceTrigger.classList.add("has-value");
 
                 serviceOptions.querySelectorAll(".service-option").forEach(item => {
-
                     item.classList.toggle(
                         "selected",
                         item === button
                     );
-
                 });
 
                 closeServiceMenu();
-
             });
-
         });
 
         document.addEventListener("click", event => {
-
             if (!event.target.closest("#service-select")) {
                 closeServiceMenu();
             }
-
         });
-
     }
 
     // =====================================
@@ -261,28 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const prevMonth = document.querySelector("#prev-month");
     const nextMonth = document.querySelector("#next-month");
 
-    function sameDate(a, b) {
-
-        return a &&
-            b &&
-            a.getFullYear() === b.getFullYear() &&
-            a.getMonth() === b.getMonth() &&
-            a.getDate() === b.getDate();
-
-    }
-
-    function formatDate(date) {
-
-        return new Intl.DateTimeFormat("uk-UA", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        }).format(date);
-
-    }
-
     function renderCalendar() {
-
         if (!calendarDays || !calendarMonth) return;
 
         const year = state.month.getFullYear();
@@ -294,7 +333,6 @@ document.addEventListener("DOMContentLoaded", () => {
         calendarDays.innerHTML = "";
 
         const firstDay = new Date(year, month, 1);
-
         const offset = (firstDay.getDay() + 6) % 7;
 
         const daysCount = new Date(
@@ -304,13 +342,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ).getDate();
 
         for (let i = 0; i < offset; i++) {
-
             const empty = document.createElement("span");
 
             empty.className = "calendar-empty";
 
             calendarDays.appendChild(empty);
-
         }
 
         for (let day = 1; day <= daysCount; day++) {
@@ -329,10 +365,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const dayIsClosed = isClosed(date);
 
             if (isPast || dayIsClosed) {
-
                 button.disabled = true;
                 button.classList.add("disabled");
-
             }
 
             if (isToday) {
@@ -348,21 +382,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.title = "Цього дня барбершоп не працює";
             }
 
-            button.setAttribute(
-                "aria-label",
-                formatDate(date)
-            );
-
-            button.setAttribute(
-                "aria-pressed",
-                String(isSelected)
-            );
+            button.setAttribute("aria-label", formatDate(date));
+            button.setAttribute("aria-pressed", String(isSelected));
 
             button.addEventListener("click", () => {
 
                 state.date = date;
-
-                // Для нової дати час потрібно обрати повторно.
                 state.time = null;
 
                 if (selectedDateLabel) {
@@ -371,30 +396,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 renderCalendar();
-                renderTimes();
 
+                if (isClosed(date)) {
+                    state.availabilityStatus = "loaded";
+                    state.bookedTimes = new Set();
+                    renderTimes();
+                } else {
+                    loadAvailability(date);
+                }
             });
 
             calendarDays.appendChild(button);
-
         }
 
         const current = localToday();
 
         if (prevMonth) {
-
             prevMonth.disabled =
                 year === current.getFullYear() &&
                 month === current.getMonth();
-
         }
-
     }
 
     if (prevMonth) {
-
         prevMonth.addEventListener("click", () => {
-
             state.month = new Date(
                 state.month.getFullYear(),
                 state.month.getMonth() - 1,
@@ -402,15 +427,11 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             renderCalendar();
-
         });
-
     }
 
     if (nextMonth) {
-
         nextMonth.addEventListener("click", () => {
-
             state.month = new Date(
                 state.month.getFullYear(),
                 state.month.getMonth() + 1,
@@ -418,9 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             renderCalendar();
-
         });
-
     }
 
     // =====================================
@@ -430,13 +449,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const timeGrid = document.querySelector("#time-grid");
 
     function renderTimes() {
-
         if (!timeGrid) return;
 
         timeGrid.innerHTML = "";
 
         if (!state.date) {
-
             timeGrid.innerHTML = `
                 <p class="time-placeholder">
                     Спочатку обери дату в календарі
@@ -444,11 +461,9 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
             return;
-
         }
 
         if (isClosed(state.date)) {
-
             timeGrid.innerHTML = `
                 <p class="time-unavailable">
                     Цього дня барбершоп не працює.
@@ -457,15 +472,38 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
             return;
-
         }
 
-        const availableTimes = times.filter(time => {
-            return !isOccupied(state.date, time);
-        });
+        if (state.availabilityStatus === "loading") {
+            timeGrid.innerHTML = `
+                <p class="time-placeholder">
+                    Завантажуємо вільний час...
+                </p>
+            `;
 
-        if (availableTimes.length === 0) {
+            return;
+        }
 
+        if (state.availabilityStatus === "error") {
+            timeGrid.innerHTML = `
+                <p class="time-unavailable">
+                    Не вдалося завантажити вільний час.
+                    Спробуй оновити сторінку або обрати дату повторно.
+                </p>
+            `;
+
+            return;
+        }
+
+        if (state.availabilityStatus !== "loaded") {
+            return;
+        }
+
+        const freeTimes = times.filter(
+            time => !state.bookedTimes.has(time)
+        );
+
+        if (freeTimes.length === 0) {
             timeGrid.innerHTML = `
                 <p class="time-unavailable">
                     На жаль, на цю дату вільного часу немає.
@@ -474,7 +512,6 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
             return;
-
         }
 
         times.forEach(time => {
@@ -485,11 +522,10 @@ document.addEventListener("DOMContentLoaded", () => {
             button.className = "time-option";
             button.textContent = time;
 
-            const occupied = isOccupied(state.date, time);
+            const occupied = state.bookedTimes.has(time);
             const isSelected = state.time === time;
 
             if (occupied) {
-
                 button.classList.add("occupied");
                 button.disabled = true;
 
@@ -524,16 +560,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         state.time === time ? null : time;
 
                     renderTimes();
-
                 });
-
             }
 
             timeGrid.appendChild(button);
-
         });
 
-        // Легенда статусів часу.
         const legend = document.createElement("div");
 
         legend.className = "time-legend";
@@ -556,115 +588,154 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         timeGrid.appendChild(legend);
-
     }
 
     renderCalendar();
     renderTimes();
 
     // =====================================
-    // FORM VALIDATION
+    // BOOKING FORM
     // =====================================
 
     const form = document.querySelector("#booking-form");
     const message = document.querySelector("#booking-message");
 
-    function showMessage(text, type) {
+    const submitButton = form
+        ? form.querySelector('button[type="submit"]')
+        : null;
 
+    function showMessage(text, type) {
         if (!message) return;
 
         message.textContent = text;
-
         message.className = `booking-message ${type}`;
+    }
 
+    function setSubmitting(value) {
+        state.submitting = value;
+
+        if (submitButton) {
+            submitButton.disabled = value;
+
+            submitButton.textContent = value
+                ? "Відправляємо..."
+                : "Записатися";
+        }
+    }
+
+    async function createBooking(data) {
+        const response = await fetch(`${API}/bookings`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            const error = new Error(
+                result.error || "Не вдалося створити запис."
+            );
+
+            error.status = response.status;
+
+            throw error;
+        }
+
+        return result;
     }
 
     if (form) {
 
-        form.addEventListener("submit", event => {
+        form.addEventListener("submit", async event => {
 
             event.preventDefault();
+
+            if (state.submitting) return;
 
             const nameInput = document.querySelector("#client-name");
             const phoneInput = document.querySelector("#client-phone");
 
-            const name = nameInput ? nameInput.value.trim() : "";
-            const phone = phoneInput ? phoneInput.value.trim() : "";
+            const name = nameInput
+                ? nameInput.value.trim()
+                : "";
 
-            if (name.length < 2) {
+            const phone = phoneInput
+                ? phoneInput.value.trim()
+                : "";
 
+            const phoneDigits = phone.replace(/\D/g, "");
+
+            if (name.length < 2 || name.length > 80) {
                 showMessage(
-                    "Введи своє ім'я (мінімум 2 символи).",
+                    "Введи ім'я від 2 до 80 символів.",
                     "error"
                 );
 
                 return;
-
             }
-
-            const phoneDigits = phone.replace(/\D/g, "");
 
             if (
                 phoneDigits.length < 10 ||
                 phoneDigits.length > 15
             ) {
-
                 showMessage(
                     "Перевір правильність номера телефону.",
                     "error"
                 );
 
                 return;
-
             }
 
             if (!state.service) {
-
                 showMessage(
                     "Будь ласка, обери послугу.",
                     "error"
                 );
 
                 return;
-
             }
 
             if (!state.date || state.date < localToday()) {
-
                 showMessage(
                     "Обери актуальну дату візиту.",
                     "error"
                 );
 
                 return;
-
             }
 
             if (isClosed(state.date)) {
-
                 showMessage(
-                    "Барбершоп цього дня не працює. Обери іншу дату.",
+                    "Барбершоп цього дня не працює.",
                     "error"
                 );
 
                 return;
-
             }
 
             if (!state.time) {
-
                 showMessage(
                     "Будь ласка, обери час візиту.",
                     "error"
                 );
 
                 return;
-
             }
 
-            // Повторна перевірка перед відправленням.
-            if (isOccupied(state.date, state.time)) {
+            if (state.availabilityStatus !== "loaded") {
+                showMessage(
+                    "Спочатку дочекайся завантаження вільного часу.",
+                    "error"
+                );
 
+                return;
+            }
+
+            if (state.bookedTimes.has(state.time)) {
                 state.time = null;
 
                 renderTimes();
@@ -675,28 +746,116 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
                 return;
-
             }
 
-            const result = {
-                name,
-                phone,
-                service: state.service.name,
-                price: state.service.price,
-                date: formatDate(state.date),
-                time: state.time
+            const selectedDate = getDateKey(state.date);
+            const selectedTime = state.time;
+
+            const bookingData = {
+                client_name: name,
+                client_phone: phone,
+                service_id: state.service.id,
+                booking_date: selectedDate,
+                booking_time: selectedTime
             };
 
+            setSubmitting(true);
+
             showMessage(
-                `Дякуємо, ${result.name}! Демонстраційну заявку підготовлено. ${result.service}, ${result.date}, ${result.time}. Вартість: ${result.price} ₴.`,
+                "Перевіряємо час та створюємо запис...",
                 "success"
             );
 
-            console.log("DEMO BOOKING:", result);
+            try {
 
+                await createBooking(bookingData);
+
+                state.bookedTimes.add(selectedTime);
+                state.time = null;
+
+                renderTimes();
+
+                showMessage(
+                    `Дякуємо, ${name}! Запис підтверджено: ${state.service.name}, ${formatDate(state.date)}, ${selectedTime}. Вартість: ${state.service.price} ₴.`,
+                    "success"
+                );
+
+                // Оновлюємо дані з бази після запису.
+                await loadAvailability(state.date);
+
+                showMessage(
+                    `Дякуємо, ${name}! Ваш запис збережено: ${state.service.name}, ${formatDate(state.date)}, ${selectedTime}. Вартість: ${state.service.price} ₴.`,
+                    "success"
+                );
+
+                form.reset();
+
+                state.service = null;
+
+                if (serviceSelected) {
+                    serviceSelected.textContent = "Оберіть послугу";
+                }
+
+                if (serviceTrigger) {
+                    serviceTrigger.classList.remove("has-value");
+                }
+
+                if (serviceOptions) {
+                    serviceOptions.querySelectorAll(".service-option").forEach(item => {
+                        item.classList.remove("selected");
+                    });
+                }
+
+            } catch (error) {
+
+                console.error("Booking submission error:", error);
+
+                if (error.status === 409) {
+
+                    showMessage(
+                        "Цей час щойно зайняли. Обери інший.",
+                        "error"
+                    );
+
+                } else if (error.status === 400) {
+
+                    showMessage(
+                        error.message,
+                        "error"
+                    );
+
+                } else {
+
+                    showMessage(
+                        "Не вдалося створити запис. Перевір з'єднання та спробуй ще раз.",
+                        "error"
+                    );
+                }
+
+                // Перезавантажуємо актуальні години.
+                await loadAvailability(state.date);
+
+            } finally {
+                setSubmitting(false);
+            }
         });
-
     }
+
+    // =====================================
+    // AUTO REFRESH AVAILABILITY
+    // =====================================
+
+    // Оновлюємо зайняті години кожні 30 секунд.
+
+    setInterval(() => {
+        if (
+            state.date &&
+            state.availabilityStatus !== "loading" &&
+            !isClosed(state.date)
+        ) {
+            loadAvailability(state.date);
+        }
+    }, 30000);
 
     // =====================================
     // SCROLL REVEAL
@@ -711,13 +870,9 @@ document.addEventListener("DOMContentLoaded", () => {
             entries.forEach(entry => {
 
                 if (entry.isIntersecting) {
-
                     entry.target.classList.add("visible");
-
                     observer.unobserve(entry.target);
-
                 }
-
             });
 
         }, {
@@ -725,11 +880,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         sections.forEach(section => {
-
             section.classList.add("reveal");
-
             observer.observe(section);
-
         });
 
     } else {
@@ -737,7 +889,6 @@ document.addEventListener("DOMContentLoaded", () => {
         sections.forEach(section => {
             section.classList.add("visible");
         });
-
     }
 
 });
