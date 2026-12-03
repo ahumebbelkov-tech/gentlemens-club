@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     ];
 
+    // Час роботи. Не змінюємо інтервали.
     const times = [
         "09:00", "10:00", "11:00",
         "12:00", "13:00", "14:00",
@@ -39,6 +40,41 @@ document.addEventListener("DOMContentLoaded", () => {
         "Липень", "Серпень", "Вересень",
         "Жовтень", "Листопад", "Грудень"
     ];
+
+    // =====================================
+    // DEMO AVAILABILITY
+    // =====================================
+
+    // Тимчасові зайняті години для демонстрації.
+    // Пізніше ці дані можна буде отримувати з бази даних.
+
+    const demoOccupiedTimes = [
+        "10:00",
+        "13:00",
+        "16:00"
+    ];
+
+    // Дати, коли барбершоп не працює.
+    // Формат: YYYY-MM-DD
+    const closedDates = new Set([]);
+
+    function getDateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function isOccupied(date, time) {
+        if (!date) return false;
+
+        return demoOccupiedTimes.includes(time);
+    }
+
+    function isClosed(date) {
+        return closedDates.has(getDateKey(date));
+    }
 
     // =====================================
     // STATE
@@ -126,6 +162,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function closeServiceMenu() {
 
+        if (!serviceOptions || !serviceTrigger) return;
+
         serviceOptions.hidden = true;
 
         serviceTrigger.classList.remove("is-open");
@@ -136,6 +174,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openServiceMenu() {
 
+        if (!serviceOptions || !serviceTrigger) return;
+
         serviceOptions.hidden = false;
 
         serviceTrigger.classList.add("is-open");
@@ -144,67 +184,71 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    serviceOptions.innerHTML = services.map(service => `
-        <button
-            type="button"
-            class="service-option"
-            data-service="${service.id}"
-        >
-            <span class="service-option-info">
-                <strong>${service.name}</strong>
-                <small>${service.description}</small>
-            </span>
+    if (serviceTrigger && serviceOptions && serviceSelected) {
 
-            <span class="service-option-price">
-                ${service.price} ₴
-            </span>
-        </button>
-    `).join("");
+        serviceOptions.innerHTML = services.map(service => `
+            <button
+                type="button"
+                class="service-option"
+                data-service="${service.id}"
+            >
+                <span class="service-option-info">
+                    <strong>${service.name}</strong>
+                    <small>${service.description}</small>
+                </span>
 
-    serviceTrigger.addEventListener("click", () => {
+                <span class="service-option-price">
+                    ${service.price} ₴
+                </span>
+            </button>
+        `).join("");
 
-        if (serviceOptions.hidden) {
-            openServiceMenu();
-        } else {
-            closeServiceMenu();
-        }
+        serviceTrigger.addEventListener("click", () => {
 
-    });
-
-    serviceOptions.querySelectorAll(".service-option").forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            state.service = services.find(
-                service => service.id === button.dataset.service
-            );
-
-            serviceSelected.textContent = state.service.name;
-
-            serviceTrigger.classList.add("has-value");
-
-            serviceOptions.querySelectorAll(".service-option").forEach(item => {
-
-                item.classList.toggle(
-                    "selected",
-                    item === button
-                );
-
-            });
-
-            closeServiceMenu();
+            if (serviceOptions.hidden) {
+                openServiceMenu();
+            } else {
+                closeServiceMenu();
+            }
 
         });
 
-    });
+        serviceOptions.querySelectorAll(".service-option").forEach(button => {
 
-    document.addEventListener("click", event => {
+            button.addEventListener("click", () => {
 
-        if (!event.target.closest("#service-select")) {
-            closeServiceMenu();
-        }
+                state.service = services.find(
+                    service => service.id === button.dataset.service
+                );
 
-    });
+                serviceSelected.textContent = state.service.name;
+
+                serviceTrigger.classList.add("has-value");
+
+                serviceOptions.querySelectorAll(".service-option").forEach(item => {
+
+                    item.classList.toggle(
+                        "selected",
+                        item === button
+                    );
+
+                });
+
+                closeServiceMenu();
+
+            });
+
+        });
+
+        document.addEventListener("click", event => {
+
+            if (!event.target.closest("#service-select")) {
+                closeServiceMenu();
+            }
+
+        });
+
+    }
 
     // =====================================
     // CALENDAR
@@ -238,6 +282,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderCalendar() {
+
+        if (!calendarDays || !calendarMonth) return;
 
         const year = state.month.getFullYear();
         const month = state.month.getMonth();
@@ -280,10 +326,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const isPast = date < localToday();
             const isToday = sameDate(date, localToday());
             const isSelected = sameDate(date, state.date);
+            const dayIsClosed = isClosed(date);
 
-            if (isPast) {
+            if (isPast || dayIsClosed) {
+
                 button.disabled = true;
                 button.classList.add("disabled");
+
             }
 
             if (isToday) {
@@ -292,6 +341,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (isSelected) {
                 button.classList.add("selected");
+            }
+
+            if (dayIsClosed) {
+                button.classList.add("closed");
+                button.title = "Цього дня барбершоп не працює";
             }
 
             button.setAttribute(
@@ -308,12 +362,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 state.date = date;
 
-                // Час потрібно обрати повторно для нової дати.
+                // Для нової дати час потрібно обрати повторно.
                 state.time = null;
 
-                selectedDateLabel.textContent = formatDate(date);
-
-                selectedDateLabel.classList.add("has-date");
+                if (selectedDateLabel) {
+                    selectedDateLabel.textContent = formatDate(date);
+                    selectedDateLabel.classList.add("has-date");
+                }
 
                 renderCalendar();
                 renderTimes();
@@ -326,35 +381,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const current = localToday();
 
-        prevMonth.disabled =
-            year === current.getFullYear() &&
-            month === current.getMonth();
+        if (prevMonth) {
+
+            prevMonth.disabled =
+                year === current.getFullYear() &&
+                month === current.getMonth();
+
+        }
 
     }
 
-    prevMonth.addEventListener("click", () => {
+    if (prevMonth) {
 
-        state.month = new Date(
-            state.month.getFullYear(),
-            state.month.getMonth() - 1,
-            1
-        );
+        prevMonth.addEventListener("click", () => {
 
-        renderCalendar();
+            state.month = new Date(
+                state.month.getFullYear(),
+                state.month.getMonth() - 1,
+                1
+            );
 
-    });
+            renderCalendar();
 
-    nextMonth.addEventListener("click", () => {
+        });
 
-        state.month = new Date(
-            state.month.getFullYear(),
-            state.month.getMonth() + 1,
-            1
-        );
+    }
 
-        renderCalendar();
+    if (nextMonth) {
 
-    });
+        nextMonth.addEventListener("click", () => {
+
+            state.month = new Date(
+                state.month.getFullYear(),
+                state.month.getMonth() + 1,
+                1
+            );
+
+            renderCalendar();
+
+        });
+
+    }
 
     // =====================================
     // TIME SELECT
@@ -363,6 +430,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const timeGrid = document.querySelector("#time-grid");
 
     function renderTimes() {
+
+        if (!timeGrid) return;
 
         timeGrid.innerHTML = "";
 
@@ -378,6 +447,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
+        if (isClosed(state.date)) {
+
+            timeGrid.innerHTML = `
+                <p class="time-unavailable">
+                    Цього дня барбершоп не працює.
+                    Обери іншу дату.
+                </p>
+            `;
+
+            return;
+
+        }
+
+        const availableTimes = times.filter(time => {
+            return !isOccupied(state.date, time);
+        });
+
+        if (availableTimes.length === 0) {
+
+            timeGrid.innerHTML = `
+                <p class="time-unavailable">
+                    На жаль, на цю дату вільного часу немає.
+                    Обери інший день.
+                </p>
+            `;
+
+            return;
+
+        }
+
         times.forEach(time => {
 
             const button = document.createElement("button");
@@ -386,29 +485,77 @@ document.addEventListener("DOMContentLoaded", () => {
             button.className = "time-option";
             button.textContent = time;
 
+            const occupied = isOccupied(state.date, time);
             const isSelected = state.time === time;
 
-            if (isSelected) {
-                button.classList.add("selected");
+            if (occupied) {
+
+                button.classList.add("occupied");
+                button.disabled = true;
+
+                button.setAttribute(
+                    "aria-label",
+                    `${time}, зайнято`
+                );
+
+                button.title = "Цей час уже зайнятий";
+
+            } else {
+
+                button.classList.add("available");
+
+                if (isSelected) {
+                    button.classList.add("selected");
+                }
+
+                button.setAttribute(
+                    "aria-label",
+                    `${time}, вільно`
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(isSelected)
+                );
+
+                button.addEventListener("click", () => {
+
+                    state.time =
+                        state.time === time ? null : time;
+
+                    renderTimes();
+
+                });
+
             }
-
-            button.setAttribute(
-                "aria-pressed",
-                String(isSelected)
-            );
-
-            button.addEventListener("click", () => {
-
-                state.time =
-                    state.time === time ? null : time;
-
-                renderTimes();
-
-            });
 
             timeGrid.appendChild(button);
 
         });
+
+        // Легенда статусів часу.
+        const legend = document.createElement("div");
+
+        legend.className = "time-legend";
+
+        legend.innerHTML = `
+            <span class="legend-item">
+                <span class="legend-dot available-dot"></span>
+                Вільно
+            </span>
+
+            <span class="legend-item">
+                <span class="legend-dot occupied-dot"></span>
+                Зайнято
+            </span>
+
+            <span class="legend-item">
+                <span class="legend-dot selected-dot"></span>
+                Обрано
+            </span>
+        `;
+
+        timeGrid.appendChild(legend);
 
     }
 
@@ -424,101 +571,132 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showMessage(text, type) {
 
+        if (!message) return;
+
         message.textContent = text;
 
         message.className = `booking-message ${type}`;
 
     }
 
-    form.addEventListener("submit", event => {
+    if (form) {
 
-        event.preventDefault();
+        form.addEventListener("submit", event => {
 
-        const name = document
-            .querySelector("#client-name")
-            .value.trim();
+            event.preventDefault();
 
-        const phone = document
-            .querySelector("#client-phone")
-            .value.trim();
+            const nameInput = document.querySelector("#client-name");
+            const phoneInput = document.querySelector("#client-phone");
 
-        if (name.length < 2) {
+            const name = nameInput ? nameInput.value.trim() : "";
+            const phone = phoneInput ? phoneInput.value.trim() : "";
+
+            if (name.length < 2) {
+
+                showMessage(
+                    "Введи своє ім'я (мінімум 2 символи).",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            const phoneDigits = phone.replace(/\D/g, "");
+
+            if (
+                phoneDigits.length < 10 ||
+                phoneDigits.length > 15
+            ) {
+
+                showMessage(
+                    "Перевір правильність номера телефону.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (!state.service) {
+
+                showMessage(
+                    "Будь ласка, обери послугу.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (!state.date || state.date < localToday()) {
+
+                showMessage(
+                    "Обери актуальну дату візиту.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (isClosed(state.date)) {
+
+                showMessage(
+                    "Барбершоп цього дня не працює. Обери іншу дату.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (!state.time) {
+
+                showMessage(
+                    "Будь ласка, обери час візиту.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            // Повторна перевірка перед відправленням.
+            if (isOccupied(state.date, state.time)) {
+
+                state.time = null;
+
+                renderTimes();
+
+                showMessage(
+                    "Цей час уже зайнятий. Обери інший.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            const result = {
+                name,
+                phone,
+                service: state.service.name,
+                price: state.service.price,
+                date: formatDate(state.date),
+                time: state.time
+            };
 
             showMessage(
-                "Введи своє ім'я (мінімум 2 символи).",
-                "error"
+                `Дякуємо, ${result.name}! Демонстраційну заявку підготовлено. ${result.service}, ${result.date}, ${result.time}. Вартість: ${result.price} ₴.`,
+                "success"
             );
 
-            return;
+            console.log("DEMO BOOKING:", result);
 
-        }
+        });
 
-        const phoneDigits = phone.replace(/\D/g, "");
-
-        if (
-            phoneDigits.length < 10 ||
-            phoneDigits.length > 15
-        ) {
-
-            showMessage(
-                "Перевір правильність номера телефону.",
-                "error"
-            );
-
-            return;
-
-        }
-
-        if (!state.service) {
-
-            showMessage(
-                "Будь ласка, обери послугу.",
-                "error"
-            );
-
-            return;
-
-        }
-
-        if (!state.date || state.date < localToday()) {
-
-            showMessage(
-                "Обери актуальну дату візиту.",
-                "error"
-            );
-
-            return;
-
-        }
-
-        if (!state.time) {
-
-            showMessage(
-                "Будь ласка, обери час візиту.",
-                "error"
-            );
-
-            return;
-
-        }
-
-        const result = {
-            name,
-            phone,
-            service: state.service.name,
-            price: state.service.price,
-            date: formatDate(state.date),
-            time: state.time
-        };
-
-        showMessage(
-            `Дякуємо, ${result.name}! Демонстраційну заявку підготовлено. ${result.service}, ${result.date}, ${result.time}. Вартість: ${result.price} ₴.`,
-            "success"
-        );
-
-        console.log("DEMO BOOKING:", result);
-
-    });
+    }
 
     // =====================================
     // SCROLL REVEAL
