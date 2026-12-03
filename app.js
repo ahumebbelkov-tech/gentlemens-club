@@ -42,8 +42,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "Жовтень", "Листопад", "Грудень"
     ];
 
-    const closedDates = new Set([]);
-
     // =====================================
     // HELPERS
     // =====================================
@@ -67,11 +65,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function sameDate(a, b) {
-        return a &&
+        return Boolean(
+            a &&
             b &&
             a.getFullYear() === b.getFullYear() &&
             a.getMonth() === b.getMonth() &&
-            a.getDate() === b.getDate();
+            a.getDate() === b.getDate()
+        );
     }
 
     function formatDate(date) {
@@ -82,8 +82,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }).format(date);
     }
 
-    function isClosed(date) {
-        return closedDates.has(getDateKey(date));
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
     }
 
     // =====================================
@@ -94,9 +100,17 @@ document.addEventListener("DOMContentLoaded", () => {
         service: null,
         date: null,
         time: null,
+
         bookedTimes: new Set(),
+        blockedTimes: new Set(),
+
+        dayBlocked: false,
+        dayBlockReason: "",
+
         availabilityStatus: "idle",
         availabilityRequest: 0,
+        availabilityDateKey: null,
+
         submitting: false,
 
         month: new Date(
@@ -105,6 +119,21 @@ document.addEventListener("DOMContentLoaded", () => {
             1
         )
     };
+
+    function isClosed(date) {
+        return Boolean(
+            date &&
+            state.availabilityDateKey === getDateKey(date) &&
+            state.dayBlocked
+        );
+    }
+
+    function isUnavailable(time) {
+        return (
+            state.bookedTimes.has(time) ||
+            state.blockedTimes.has(time)
+        );
+    }
 
     // =====================================
     // MESSAGES
@@ -129,10 +158,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const dateKey = getDateKey(date);
         const requestId = ++state.availabilityRequest;
 
+        state.availabilityDateKey = dateKey;
         state.availabilityStatus = "loading";
+
         state.bookedTimes = new Set();
+        state.blockedTimes = new Set();
+
+        state.dayBlocked = false;
+        state.dayBlockReason = "";
+
         state.time = null;
 
+        renderCalendar();
         renderTimes();
 
         try {
@@ -160,8 +197,28 @@ document.addEventListener("DOMContentLoaded", () => {
                     : []
             );
 
+            state.blockedTimes = new Set(
+                Array.isArray(result.blockedTimes)
+                    ? result.blockedTimes
+                    : []
+            );
+
+            state.dayBlocked = result.dayBlocked === true;
+
+            state.dayBlockReason =
+                typeof result.dayBlockReason === "string"
+                    ? result.dayBlockReason
+                    : "";
+
             state.availabilityStatus = "loaded";
 
+            // Если выбранное время стало недоступным,
+            // сбрасываем выбор.
+            if (state.time && isUnavailable(state.time)) {
+                state.time = null;
+            }
+
+            renderCalendar();
             renderTimes();
 
         } catch (error) {
@@ -171,6 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             state.availabilityStatus = "error";
 
+            renderCalendar();
             renderTimes();
         }
     }
@@ -258,8 +316,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 data-service="${service.id}"
             >
                 <span class="service-option-info">
-                    <strong>${service.name}</strong>
-                    <small>${service.description}</small>
+                    <strong>${escapeHTML(service.name)}</strong>
+                    <small>${escapeHTML(service.description)}</small>
                 </span>
 
                 <span class="service-option-price">
@@ -354,7 +412,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (dayIsClosed) {
                 button.classList.add("closed");
-                button.title = "Цього дня барбершоп не працює";
+
+                button.title = state.dayBlockReason
+                    ? `Закрито: ${state.dayBlockReason}`
+                    : "Цього дня барбершоп не працює";
             }
 
             button.setAttribute("aria-label", formatDate(date));
@@ -370,15 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     selectedDateLabel.classList.add("has-date");
                 }
 
-                renderCalendar();
-
-                if (isClosed(date)) {
-                    state.availabilityStatus = "loaded";
-                    state.bookedTimes = new Set();
-                    renderTimes();
-                } else {
-                    loadAvailability(date);
-                }
+                loadAvailability(date);
             });
 
             calendarDays.appendChild(button);
@@ -437,16 +490,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (isClosed(state.date)) {
-            timeGrid.innerHTML = `
-                <p class="time-unavailable">
-                    Цього дня барбершоп не працює.
-                    Обери іншу дату.
-                </p>
-            `;
-            return;
-        }
-
         if (state.availabilityStatus === "loading") {
             timeGrid.innerHTML = `
                 <p class="time-placeholder">
@@ -460,7 +503,7 @@ document.addEventListener("DOMContentLoaded", () => {
             timeGrid.innerHTML = `
                 <p class="time-unavailable">
                     Не вдалося завантажити вільний час.
-                    Спробуй обрати дату повторно.
+                    Спробуй оновити сторінку або обрати дату повторно.
                 </p>
             `;
             return;
@@ -468,11 +511,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (state.availabilityStatus !== "loaded") return;
 
-        const freeTimes = times.filter(
-            time => !state.bookedTimes.has(time)
+        if (state.dayBlocked) {
+            timeGrid.innerHTML = `
+                <p class="time-unavailable">
+                    ${state.dayBlockReason
+                        ? `Цього дня барбершоп не працює. Причина: ${escapeHTML(state.dayBlockReason)}`
+                        : "Цього дня барбершоп не працює. Обери іншу дату."
+                    }
+                </p>
+            `;
+            return;
+        }
+
+        const availableTimes = times.filter(
+            time => !isUnavailable(time)
         );
 
-        if (freeTimes.length === 0) {
+        if (availableTimes.length === 0) {
             timeGrid.innerHTML = `
                 <p class="time-unavailable">
                     На цю дату вільного часу немає.
@@ -490,17 +545,22 @@ document.addEventListener("DOMContentLoaded", () => {
             button.className = "time-option";
             button.textContent = time;
 
-            const occupied = state.bookedTimes.has(time);
+            const booked = state.bookedTimes.has(time);
+            const blocked = state.blockedTimes.has(time);
             const selected = state.time === time;
 
-            if (occupied) {
+            if (booked || blocked) {
+
                 button.classList.add("occupied");
                 button.disabled = true;
-                button.title = "Цей час уже зайнятий";
+
+                button.title = booked
+                    ? "Цей час уже зайнятий"
+                    : "Цей час заблокований адміністратором";
 
                 button.setAttribute(
                     "aria-label",
-                    `${time}, зайнято`
+                    `${time}, ${booked ? "зайнято" : "заблоковано"}`
                 );
 
             } else {
@@ -537,7 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             <span class="legend-item">
                 <span class="legend-dot occupied-dot"></span>
-                Зайнято
+                Зайнято / заблоковано
             </span>
 
             <span class="legend-item">
@@ -567,7 +627,7 @@ document.addEventListener("DOMContentLoaded", () => {
             body: JSON.stringify(data)
         });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
             const error = new Error(
@@ -651,14 +711,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            if (isClosed(state.date)) {
-                showMessage("Барбершоп цього дня не працює.", "error");
-                return;
-            }
-
             if (state.availabilityStatus !== "loaded") {
                 showMessage(
                     "Дочекайся завантаження вільного часу.",
+                    "error"
+                );
+                return;
+            }
+
+            if (state.dayBlocked) {
+                showMessage(
+                    "Барбершоп цього дня не працює.",
                     "error"
                 );
                 return;
@@ -669,12 +732,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            if (state.bookedTimes.has(state.time)) {
+            if (isUnavailable(state.time)) {
                 state.time = null;
                 renderTimes();
 
                 showMessage(
-                    "Цей час уже зайнятий. Обери інший.",
+                    "Цей час недоступний. Обери інший.",
                     "error"
                 );
                 return;
@@ -708,11 +771,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 renderTimes();
 
-                showMessage(
-                    `Дякуємо, ${name}! Запис підтверджено: ${selectedService.name}, ${formatDate(selectedDate)}, ${selectedTime}. Вартість: ${selectedService.price} ₴.`,
-                    "success"
-                );
-
                 form.reset();
 
                 state.service = null;
@@ -734,7 +792,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 await loadAvailability(selectedDate);
 
                 showMessage(
-                    `Ваш запис збережено: ${selectedService.name}, ${formatDate(selectedDate)}, ${selectedTime}.`,
+                    `Ваш запис збережено: ${selectedService.name}, ${formatDate(selectedDate)}, ${selectedTime}. Вартість: ${selectedService.price} ₴.`,
                     "success"
                 );
 
@@ -744,10 +802,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (
                     error.code === "SLOT_TAKEN" ||
+                    error.code === "TIME_BLOCKED" ||
+                    error.code === "DAY_BLOCKED" ||
                     error.status === 409
                 ) {
                     showMessage(
-                        "Цей час щойно зайняли. Обери інший.",
+                        error.message || "Цей час став недоступним. Обери інший.",
                         "error"
                     );
 
@@ -758,7 +818,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 }
 
-                // Отримуємо актуальний розклад із D1.
                 await loadAvailability(selectedDate);
 
             } finally {
@@ -775,8 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (
             state.date &&
-            state.availabilityStatus !== "loading" &&
-            !isClosed(state.date)
+            state.availabilityStatus !== "loading"
         ) {
             loadAvailability(state.date);
         }
