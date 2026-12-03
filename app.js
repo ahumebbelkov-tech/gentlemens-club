@@ -2,271 +2,100 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     // =====================================
-    // MOBILE NAVIGATION
+    // CONFIGURATION
     // =====================================
 
-    const header = document.querySelector(".header");
-    const nav = document.querySelector(".navigation");
+    const services = [
+        {
+            id: "haircut",
+            name: "Чоловіча стрижка",
+            description: "Стиль та точність у кожному русі",
+            price: 600
+        },
+        {
+            id: "beard",
+            name: "Оформлення бороди",
+            description: "Догляд та ідеальна форма",
+            price: 350
+        },
+        {
+            id: "combo",
+            name: "Комплексний догляд",
+            description: "Стрижка та оформлення бороди",
+            price: 850
+        }
+    ];
 
-    if (header && nav) {
-        const menuButton = document.createElement("button");
+    const times = [
+        "09:00", "10:00", "11:00",
+        "12:00", "13:00", "14:00",
+        "15:00", "16:00", "17:00",
+        "18:00", "19:00"
+    ];
 
-        menuButton.className = "menu-toggle";
-        menuButton.textContent = "☰";
-        menuButton.setAttribute("aria-label", "Відкрити меню");
-        menuButton.setAttribute("aria-expanded", "false");
+    const monthNames = [
+        "Січень", "Лютий", "Березень",
+        "Квітень", "Травень", "Червень",
+        "Липень", "Серпень", "Вересень",
+        "Жовтень", "Листопад", "Грудень"
+    ];
 
-        header.insertBefore(menuButton, nav);
+    // =====================================
+    // STATE
+    // =====================================
 
-        menuButton.addEventListener("click", () => {
-            const opened = nav.classList.toggle("active");
+    const state = {
+        service: null,
+        date: null,
+        time: null,
+        month: new Date(
+            new Date().getFullYear(),
+            new Date().getMonth(),
+            1
+        )
+    };
 
-            menuButton.textContent = opened ? "✕" : "☰";
-            menuButton.setAttribute("aria-expanded", String(opened));
-        });
+    function localToday() {
+        const now = new Date();
 
-        nav.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", () => {
-                nav.classList.remove("active");
-                menuButton.textContent = "☰";
-                menuButton.setAttribute("aria-expanded", "false");
-            });
-        });
+        return new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
     }
 
     // =====================================
-    // BOOKING SYSTEM
+    // MOBILE NAVIGATION
     // =====================================
 
-    const booking = document.querySelector("#booking");
+    const menuButton = document.querySelector("#menu-toggle");
+    const navigation = document.querySelector("#navigation");
 
-    if (booking) {
+    if (menuButton && navigation) {
 
-        const services = [
-            {
-                id: "haircut",
-                name: "Чоловіча стрижка",
-                description: "Стиль та точність у кожному русі",
-                price: 600
-            },
-            {
-                id: "beard",
-                name: "Оформлення бороди",
-                description: "Догляд та ідеальна форма",
-                price: 350
-            },
-            {
-                id: "combo",
-                name: "Комплексний догляд",
-                description: "Стрижка та оформлення бороди",
-                price: 850
-            }
-        ];
+        menuButton.addEventListener("click", () => {
 
-        let selectedService = null;
-        let selectedDate = null;
+            const opened = navigation.classList.toggle("active");
 
-        const today = new Date();
+            menuButton.textContent = opened ? "✕" : "☰";
 
-        today.setHours(0, 0, 0, 0);
+            menuButton.setAttribute(
+                "aria-expanded",
+                String(opened)
+            );
 
-        let currentMonth = new Date(
-            today.getFullYear(),
-            today.getMonth(),
-            1
-        );
-
-        const monthNames = [
-            "Січень", "Лютий", "Березень",
-            "Квітень", "Травень", "Червень",
-            "Липень", "Серпень", "Вересень",
-            "Жовтень", "Листопад", "Грудень"
-        ];
-
-        const weekdays = [
-            "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"
-        ];
-
-        booking.innerHTML = `
-            <div class="booking-content">
-
-                <p class="eyebrow">ТВІЙ НАСТУПНИЙ ВІЗИТ</p>
-
-                <h2>ОНЛАЙН-ЗАПИС</h2>
-
-                <p class="booking-description">
-                    Обери послугу та зручну дату візиту.
-                </p>
-
-                <form id="booking-form" class="booking-form">
-
-                    <label for="client-name">Твоє ім'я</label>
-
-                    <input
-                        type="text"
-                        id="client-name"
-                        placeholder="Як тебе звати?"
-                        minlength="2"
-                        maxlength="60"
-                        autocomplete="name"
-                        required
-                    >
-
-                    <label for="client-phone">Номер телефону</label>
-
-                    <input
-                        type="tel"
-                        id="client-phone"
-                        placeholder="+380 00 000 00 00"
-                        autocomplete="tel"
-                        required
-                    >
-
-                    <label>Послуга</label>
-
-                    <div class="custom-select" id="service-select">
-
-                        <button
-                            type="button"
-                            class="select-trigger"
-                            id="service-trigger"
-                            aria-expanded="false"
-                        >
-                            <span id="service-selected">
-                                Обери послугу
-                            </span>
-
-                            <span class="select-arrow">⌄</span>
-                        </button>
-
-                        <div
-                            class="select-options"
-                            id="service-options"
-                            hidden
-                        ></div>
-
-                    </div>
-
-                    <label>Дата візиту</label>
-
-                    <div class="custom-calendar">
-
-                        <div class="calendar-header">
-
-                            <button
-                                type="button"
-                                id="prev-month"
-                                aria-label="Попередній місяць"
-                            >‹</button>
-
-                            <div class="calendar-heading">
-                                <strong id="calendar-month"></strong>
-                                <span>ОБЕРИ ЗРУЧНИЙ ДЕНЬ</span>
-                            </div>
-
-                            <button
-                                type="button"
-                                id="next-month"
-                                aria-label="Наступний місяць"
-                            >›</button>
-
-                        </div>
-
-                        <div class="calendar-weekdays">
-                            ${weekdays.map(day =>
-                                `<span>${day}</span>`
-                            ).join("")}
-                        </div>
-
-                        <div
-                            class="calendar-days"
-                            id="calendar-days"
-                        ></div>
-
-                        <div class="calendar-selected">
-                            <span>ОБРАНА ДАТА</span>
-                            <strong id="selected-date-label">
-                                Дату ще не обрано
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <button
-                        type="submit"
-                        class="primary-button booking-submit"
-                    >
-                        ПІДТВЕРДИТИ ЗАПИС
-                    </button>
-
-                    <p
-                        id="booking-message"
-                        aria-live="polite"
-                    ></p>
-
-                </form>
-
-            </div>
-        `;
-
-        // =====================================
-        // CUSTOM SERVICE SELECT
-        // =====================================
-
-        const trigger = document.querySelector("#service-trigger");
-        const options = document.querySelector("#service-options");
-        const selectedLabel = document.querySelector("#service-selected");
-
-        options.innerHTML = services.map(service => `
-            <button
-                type="button"
-                class="service-option"
-                data-service="${service.id}"
-            >
-                <span class="service-option-info">
-                    <strong>${service.name}</strong>
-                    <small>${service.description}</small>
-                </span>
-
-                <span class="service-option-price">
-                    ${service.price} ₴
-                </span>
-            </button>
-        `).join("");
-
-        function closeServiceMenu() {
-            options.hidden = true;
-            trigger.setAttribute("aria-expanded", "false");
-            trigger.classList.remove("is-open");
-        }
-
-        trigger.addEventListener("click", () => {
-            const opened = !options.hidden;
-
-            options.hidden = opened;
-            trigger.setAttribute("aria-expanded", String(!opened));
-            trigger.classList.toggle("is-open", !opened);
         });
 
-        options.querySelectorAll(".service-option").forEach(button => {
+        navigation.querySelectorAll("a").forEach(link => {
 
-            button.addEventListener("click", () => {
+            link.addEventListener("click", () => {
 
-                selectedService = services.find(
-                    service => service.id === button.dataset.service
-                );
+                navigation.classList.remove("active");
 
-                selectedLabel.textContent = selectedService.name;
+                menuButton.textContent = "☰";
 
-                options.querySelectorAll(".service-option").forEach(item => {
-                    item.classList.toggle("selected",
-                        item === button
-                    );
-                });
-
-                trigger.classList.add("has-value");
-
-                closeServiceMenu();
+                menuButton.setAttribute("aria-expanded", "false");
 
             });
 
@@ -274,248 +103,428 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.addEventListener("click", event => {
 
-            if (!event.target.closest("#service-select")) {
-                closeServiceMenu();
+            if (
+                !event.target.closest(".header") &&
+                navigation.classList.contains("active")
+            ) {
+                navigation.classList.remove("active");
+                menuButton.textContent = "☰";
+                menuButton.setAttribute("aria-expanded", "false");
             }
-
-        });
-
-        // =====================================
-        // CUSTOM CALENDAR
-        // =====================================
-
-        const calendarDays = document.querySelector("#calendar-days");
-        const calendarMonth = document.querySelector("#calendar-month");
-        const selectedDateLabel = document.querySelector("#selected-date-label");
-
-        const previousButton = document.querySelector("#prev-month");
-        const nextButton = document.querySelector("#next-month");
-
-        function formatDate(date) {
-
-            return new Intl.DateTimeFormat("uk-UA", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            }).format(date);
-
-        }
-
-        function sameDay(first, second) {
-
-            return first &&
-                second &&
-                first.getFullYear() === second.getFullYear() &&
-                first.getMonth() === second.getMonth() &&
-                first.getDate() === second.getDate();
-
-        }
-
-        function renderCalendar() {
-
-            const year = currentMonth.getFullYear();
-            const month = currentMonth.getMonth();
-
-            calendarMonth.textContent =
-                `${monthNames[month]} ${year}`;
-
-            calendarDays.innerHTML = "";
-
-            const firstDay = new Date(year, month, 1);
-
-            let offset = firstDay.getDay() - 1;
-
-            if (offset < 0) offset = 6;
-
-            const daysInMonth = new Date(
-                year,
-                month + 1,
-                0
-            ).getDate();
-
-            for (let i = 0; i < offset; i++) {
-
-                const empty = document.createElement("span");
-
-                empty.className = "calendar-empty";
-
-                calendarDays.appendChild(empty);
-
-            }
-
-            for (let day = 1; day <= daysInMonth; day++) {
-
-                const date = new Date(year, month, day);
-
-                const button = document.createElement("button");
-
-                button.type = "button";
-                button.className = "calendar-day";
-                button.textContent = day;
-
-                const isPast = date < today;
-                const isSelected = sameDay(date, selectedDate);
-                const isToday = sameDay(date, today);
-
-                if (isPast) {
-                    button.disabled = true;
-                    button.classList.add("disabled");
-                }
-
-                if (isToday) {
-                    button.classList.add("today");
-                }
-
-                if (isSelected) {
-                    button.classList.add("selected");
-                }
-
-                button.setAttribute(
-                    "aria-label",
-                    formatDate(date)
-                );
-
-                button.setAttribute(
-                    "aria-pressed",
-                    String(isSelected)
-                );
-
-                button.addEventListener("click", () => {
-
-                    selectedDate = date;
-
-                    selectedDateLabel.textContent =
-                        formatDate(date);
-
-                    selectedDateLabel.classList.add("has-date");
-
-                    renderCalendar();
-
-                });
-
-                calendarDays.appendChild(button);
-
-            }
-
-            const isCurrentMonth =
-                year === today.getFullYear() &&
-                month === today.getMonth();
-
-            previousButton.disabled = isCurrentMonth;
-
-        }
-
-        previousButton.addEventListener("click", () => {
-
-            currentMonth = new Date(
-                currentMonth.getFullYear(),
-                currentMonth.getMonth() - 1,
-                1
-            );
-
-            renderCalendar();
-
-        });
-
-        nextButton.addEventListener("click", () => {
-
-            currentMonth = new Date(
-                currentMonth.getFullYear(),
-                currentMonth.getMonth() + 1,
-                1
-            );
-
-            renderCalendar();
-
-        });
-
-        renderCalendar();
-
-        // =====================================
-        // FORM VALIDATION
-        // =====================================
-
-        const form = document.querySelector("#booking-form");
-        const message = document.querySelector("#booking-message");
-
-        form.addEventListener("submit", event => {
-
-            event.preventDefault();
-
-            if (!form.reportValidity()) return;
-
-            const name = document
-                .querySelector("#client-name")
-                .value.trim();
-
-            const phone = document
-                .querySelector("#client-phone")
-                .value.trim();
-
-            if (!selectedService) {
-
-                message.textContent = "Будь ласка, обери послугу.";
-
-                message.className = "error-message";
-
-                return;
-
-            }
-
-            if (!selectedDate) {
-
-                message.textContent = "Будь ласка, обери дату візиту.";
-
-                message.className = "error-message";
-
-                return;
-
-            }
-
-            if (selectedDate < today) {
-
-                message.textContent =
-                    "Обрана дата вже минула. Обери інший день.";
-
-                message.className = "error-message";
-
-                return;
-
-            }
-
-            const phoneDigits = phone.replace(/\D/g, "");
-
-            if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-
-                message.textContent =
-                    "Перевір правильність номера телефону.";
-
-                message.className = "error-message";
-
-                return;
-
-            }
-
-            message.textContent =
-                `Дякуємо, ${name}! Твоя демонстраційна заявка підготовлена. Послуга: ${selectedService.name}. Дата: ${formatDate(selectedDate)}. Вартість: ${selectedService.price} ₴.`;
-
-            message.className = "success-message";
 
         });
 
     }
 
     // =====================================
-    // SCROLL ANIMATIONS
+    // SERVICE SELECT
     // =====================================
 
-    const sections = document.querySelectorAll(
-        ".services, .about, .gallery, .team, .booking, .contact"
-    );
+    const serviceTrigger = document.querySelector("#service-trigger");
+    const serviceOptions = document.querySelector("#service-options");
+    const serviceSelected = document.querySelector("#service-selected");
 
-    sections.forEach(section => {
-        section.classList.add("reveal");
+    function closeServiceMenu() {
+
+        serviceOptions.hidden = true;
+
+        serviceTrigger.classList.remove("is-open");
+
+        serviceTrigger.setAttribute("aria-expanded", "false");
+
+    }
+
+    function openServiceMenu() {
+
+        serviceOptions.hidden = false;
+
+        serviceTrigger.classList.add("is-open");
+
+        serviceTrigger.setAttribute("aria-expanded", "true");
+
+    }
+
+    serviceOptions.innerHTML = services.map(service => `
+        <button
+            type="button"
+            class="service-option"
+            data-service="${service.id}"
+        >
+            <span class="service-option-info">
+                <strong>${service.name}</strong>
+                <small>${service.description}</small>
+            </span>
+
+            <span class="service-option-price">
+                ${service.price} ₴
+            </span>
+        </button>
+    `).join("");
+
+    serviceTrigger.addEventListener("click", () => {
+
+        if (serviceOptions.hidden) {
+            openServiceMenu();
+        } else {
+            closeServiceMenu();
+        }
+
     });
+
+    serviceOptions.querySelectorAll(".service-option").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            state.service = services.find(
+                service => service.id === button.dataset.service
+            );
+
+            serviceSelected.textContent = state.service.name;
+
+            serviceTrigger.classList.add("has-value");
+
+            serviceOptions.querySelectorAll(".service-option").forEach(item => {
+
+                item.classList.toggle(
+                    "selected",
+                    item === button
+                );
+
+            });
+
+            closeServiceMenu();
+
+        });
+
+    });
+
+    document.addEventListener("click", event => {
+
+        if (!event.target.closest("#service-select")) {
+            closeServiceMenu();
+        }
+
+    });
+
+    // =====================================
+    // CALENDAR
+    // =====================================
+
+    const calendarDays = document.querySelector("#calendar-days");
+    const calendarMonth = document.querySelector("#calendar-month");
+    const selectedDateLabel = document.querySelector("#selected-date-label");
+
+    const prevMonth = document.querySelector("#prev-month");
+    const nextMonth = document.querySelector("#next-month");
+
+    function sameDate(a, b) {
+
+        return a &&
+            b &&
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate();
+
+    }
+
+    function formatDate(date) {
+
+        return new Intl.DateTimeFormat("uk-UA", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).format(date);
+
+    }
+
+    function renderCalendar() {
+
+        const year = state.month.getFullYear();
+        const month = state.month.getMonth();
+
+        calendarMonth.textContent =
+            `${monthNames[month]} ${year}`;
+
+        calendarDays.innerHTML = "";
+
+        const firstDay = new Date(year, month, 1);
+
+        const offset = (firstDay.getDay() + 6) % 7;
+
+        const daysCount = new Date(
+            year,
+            month + 1,
+            0
+        ).getDate();
+
+        for (let i = 0; i < offset; i++) {
+
+            const empty = document.createElement("span");
+
+            empty.className = "calendar-empty";
+
+            calendarDays.appendChild(empty);
+
+        }
+
+        for (let day = 1; day <= daysCount; day++) {
+
+            const date = new Date(year, month, day);
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "calendar-day";
+            button.textContent = day;
+
+            const isPast = date < localToday();
+            const isToday = sameDate(date, localToday());
+            const isSelected = sameDate(date, state.date);
+
+            if (isPast) {
+                button.disabled = true;
+                button.classList.add("disabled");
+            }
+
+            if (isToday) {
+                button.classList.add("today");
+            }
+
+            if (isSelected) {
+                button.classList.add("selected");
+            }
+
+            button.setAttribute(
+                "aria-label",
+                formatDate(date)
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isSelected)
+            );
+
+            button.addEventListener("click", () => {
+
+                state.date = date;
+
+                // Час потрібно обрати повторно для нової дати.
+                state.time = null;
+
+                selectedDateLabel.textContent = formatDate(date);
+
+                selectedDateLabel.classList.add("has-date");
+
+                renderCalendar();
+                renderTimes();
+
+            });
+
+            calendarDays.appendChild(button);
+
+        }
+
+        const current = localToday();
+
+        prevMonth.disabled =
+            year === current.getFullYear() &&
+            month === current.getMonth();
+
+    }
+
+    prevMonth.addEventListener("click", () => {
+
+        state.month = new Date(
+            state.month.getFullYear(),
+            state.month.getMonth() - 1,
+            1
+        );
+
+        renderCalendar();
+
+    });
+
+    nextMonth.addEventListener("click", () => {
+
+        state.month = new Date(
+            state.month.getFullYear(),
+            state.month.getMonth() + 1,
+            1
+        );
+
+        renderCalendar();
+
+    });
+
+    // =====================================
+    // TIME SELECT
+    // =====================================
+
+    const timeGrid = document.querySelector("#time-grid");
+
+    function renderTimes() {
+
+        timeGrid.innerHTML = "";
+
+        if (!state.date) {
+
+            timeGrid.innerHTML = `
+                <p class="time-placeholder">
+                    Спочатку обери дату в календарі
+                </p>
+            `;
+
+            return;
+
+        }
+
+        times.forEach(time => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "time-option";
+            button.textContent = time;
+
+            const isSelected = state.time === time;
+
+            if (isSelected) {
+                button.classList.add("selected");
+            }
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isSelected)
+            );
+
+            button.addEventListener("click", () => {
+
+                state.time =
+                    state.time === time ? null : time;
+
+                renderTimes();
+
+            });
+
+            timeGrid.appendChild(button);
+
+        });
+
+    }
+
+    renderCalendar();
+    renderTimes();
+
+    // =====================================
+    // FORM VALIDATION
+    // =====================================
+
+    const form = document.querySelector("#booking-form");
+    const message = document.querySelector("#booking-message");
+
+    function showMessage(text, type) {
+
+        message.textContent = text;
+
+        message.className = `booking-message ${type}`;
+
+    }
+
+    form.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const name = document
+            .querySelector("#client-name")
+            .value.trim();
+
+        const phone = document
+            .querySelector("#client-phone")
+            .value.trim();
+
+        if (name.length < 2) {
+
+            showMessage(
+                "Введи своє ім'я (мінімум 2 символи).",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const phoneDigits = phone.replace(/\D/g, "");
+
+        if (
+            phoneDigits.length < 10 ||
+            phoneDigits.length > 15
+        ) {
+
+            showMessage(
+                "Перевір правильність номера телефону.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!state.service) {
+
+            showMessage(
+                "Будь ласка, обери послугу.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!state.date || state.date < localToday()) {
+
+            showMessage(
+                "Обери актуальну дату візиту.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!state.time) {
+
+            showMessage(
+                "Будь ласка, обери час візиту.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const result = {
+            name,
+            phone,
+            service: state.service.name,
+            price: state.service.price,
+            date: formatDate(state.date),
+            time: state.time
+        };
+
+        showMessage(
+            `Дякуємо, ${result.name}! Демонстраційну заявку підготовлено. ${result.service}, ${result.date}, ${result.time}. Вартість: ${result.price} ₴.`,
+            "success"
+        );
+
+        console.log("DEMO BOOKING:", result);
+
+    });
+
+    // =====================================
+    // SCROLL REVEAL
+    // =====================================
+
+    const sections = document.querySelectorAll(".section");
 
     if ("IntersectionObserver" in window) {
 
@@ -534,10 +543,16 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
         }, {
-            threshold: 0.12
+            threshold: 0.08
         });
 
-        sections.forEach(section => observer.observe(section));
+        sections.forEach(section => {
+
+            section.classList.add("reveal");
+
+            observer.observe(section);
+
+        });
 
     } else {
 
