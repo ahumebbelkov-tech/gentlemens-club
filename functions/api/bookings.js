@@ -42,16 +42,34 @@ function getKyivTime() {
 export async function onRequestPost({ request, env }) {
     try {
         if (!env.DB) {
-            return json({ error: "Database unavailable" }, 500);
+            return json({
+                success: false,
+                code: "DATABASE_ERROR",
+                error: "База даних тимчасово недоступна."
+            }, 500);
         }
 
         const contentType = request.headers.get("content-type") || "";
 
         if (!contentType.includes("application/json")) {
-            return json({ error: "Expected JSON" }, 415);
+            return json({
+                success: false,
+                code: "INVALID_CONTENT_TYPE",
+                error: "Неправильний формат запиту."
+            }, 415);
         }
 
-        const data = await request.json();
+        let data;
+
+        try {
+            data = await request.json();
+        } catch {
+            return json({
+                success: false,
+                code: "INVALID_JSON",
+                error: "Некоректні дані."
+            }, 400);
+        }
 
         const name = String(data.client_name || "").trim();
         const phone = String(data.client_phone || "").trim();
@@ -66,15 +84,27 @@ export async function onRequestPost({ request, env }) {
             phone.length > 25 ||
             !/^[0-9+\-()\s]+$/.test(phone)
         ) {
-            return json({ error: "Invalid client information" }, 400);
+            return json({
+                success: false,
+                code: "INVALID_CLIENT",
+                error: "Перевір ім'я та номер телефону."
+            }, 400);
         }
 
         if (!SERVICES.has(serviceId)) {
-            return json({ error: "Unknown service" }, 400);
+            return json({
+                success: false,
+                code: "INVALID_SERVICE",
+                error: "Обрана послуга не існує."
+            }, 400);
         }
 
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            return json({ error: "Invalid date" }, 400);
+            return json({
+                success: false,
+                code: "INVALID_DATE",
+                error: "Некоректна дата запису."
+            }, 400);
         }
 
         const parsedDate = new Date(`${date}T00:00:00Z`);
@@ -83,62 +113,92 @@ export async function onRequestPost({ request, env }) {
             Number.isNaN(parsedDate.getTime()) ||
             parsedDate.toISOString().slice(0, 10) !== date
         ) {
-            return json({ error: "Invalid calendar date" }, 400);
+            return json({
+                success: false,
+                code: "INVALID_DATE",
+                error: "Такої календарної дати не існує."
+            }, 400);
         }
 
-        const today = getKyivDate();
-
-        if (date < today) {
-            return json({ error: "Cannot book a past date" }, 400);
+        if (date < getKyivDate()) {
+            return json({
+                success: false,
+                code: "PAST_DATE",
+                error: "Не можна записатися на минулу дату."
+            }, 400);
         }
 
         if (!WORKING_HOURS.has(time)) {
-            return json({ error: "Unavailable working time" }, 400);
+            return json({
+                success: false,
+                code: "INVALID_TIME",
+                error: "Обраний час недоступний."
+            }, 400);
         }
 
-        if (date === today && time <= getKyivTime()) {
-            return json({ error: "This time has already passed" }, 400);
+        if (date === getKyivDate() && time <= getKyivTime()) {
+            return json({
+                success: false,
+                code: "PAST_TIME",
+                error: "Цей час уже минув."
+            }, 400);
         }
 
         const id = crypto.randomUUID();
 
-        await env.DB.prepare(`
-            INSERT INTO bookings (
+        try {
+            await env.DB.prepare(`
+                INSERT INTO bookings (
+                    id,
+                    client_name,
+                    client_phone,
+                    service_id,
+                    booking_date,
+                    booking_time,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
+            `)
+            .bind(
                 id,
-                client_name,
-                client_phone,
-                service_id,
-                booking_date,
-                booking_time,
-                status
+                name,
+                phone,
+                serviceId,
+                date,
+                time
             )
-            VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
-        `)
-        .bind(id, name, phone, serviceId, date, time)
-        .run();
+            .run();
+
+        } catch (error) {
+            const message = String(error.message || "");
+
+            if (
+                message.includes("UNIQUE constraint failed") ||
+                message.includes("unique_active_booking_slot")
+            ) {
+                return json({
+                    success: false,
+                    code: "SLOT_TAKEN",
+                    error: "Цей час щойно зайняли. Обери інший."
+                }, 409);
+            }
+
+            throw error;
+        }
 
         return json({
             success: true,
-            message: "Booking created",
+            message: "Запис успішно створено.",
             bookingId: id
         }, 201);
 
     } catch (error) {
-        const message = String(error.message || "");
-
-        if (
-            message.includes("UNIQUE constraint failed") ||
-            message.includes("unique_active_booking_slot")
-        ) {
-            return json({
-                error: "This time slot is already booked"
-            }, 409);
-        }
-
-        console.error("Booking error:", error);
+        console.error("Booking API error:", error);
 
         return json({
-            error: "Could not create booking"
+            success: false,
+            code: "SERVER_ERROR",
+            error: "Не вдалося створити запис. Спробуй пізніше."
         }, 500);
     }
 }
