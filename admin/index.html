@@ -4,256 +4,855 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b0b">
 <title>GENTLEMEN'S CLUB | Admin</title>
+
 <style>
+:root{
+    --bg:#090909;
+    --panel:rgba(25,25,25,.78);
+    --panel2:#111;
+    --gold:#dfc18d;
+    --gold2:#b99a68;
+    --text:#f5f1e9;
+    --muted:#92908b;
+    --green:#8fd2a0;
+    --red:#e58d8d;
+    --border:rgba(223,193,141,.16);
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#0b0b0b;color:#eee;font-family:Arial,sans-serif;padding:24px}
-.container{max-width:900px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
-h1{font-size:25px;color:#e4c995;margin:0}
-.subtitle{color:#888;margin-top:8px;font-size:13px}
-.card{background:#151515;border:1px solid #35312a;border-radius:18px;padding:22px;margin-bottom:20px}
-h2{font-size:18px;margin:0 0 18px}
-input,button{font:inherit;border-radius:10px;padding:14px}
-input{width:100%;background:#0d0d0d;border:1px solid #444;color:white;margin:8px 0 14px}
-button{border:0;cursor:pointer;font-weight:bold}
-.primary{background:#dfc18d;color:#111;width:100%}
-.secondary{background:#292929;color:#eee}
-.danger{background:#542b2b;color:#fff;padding:10px 14px}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:
+        radial-gradient(ellipse at 15% 0%,rgba(185,154,104,.10),transparent 35%),
+        radial-gradient(ellipse at 100% 40%,rgba(223,193,141,.05),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    padding:25px 18px 60px;
+}
+
+button,input{font:inherit}
+
+button{cursor:pointer}
+
+.app{
+    max-width:1100px;
+    margin:auto;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    margin-bottom:32px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.brand-mark{
+    width:47px;
+    height:47px;
+    border:1px solid var(--gold2);
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    color:var(--gold);
+    font-size:22px;
+    background:linear-gradient(145deg,#292319,#111);
+}
+
+.brand h1{
+    margin:0;
+    font-size:18px;
+    letter-spacing:2px;
+}
+
+.brand p{
+    margin:5px 0 0;
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:3px;
+}
+
+.glass{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:22px;
+    box-shadow:0 18px 55px rgba(0,0,0,.24);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+}
+
+.login-wrap{
+    max-width:470px;
+    margin:90px auto;
+    padding:32px;
+}
+
+.eyebrow{
+    color:var(--gold);
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+}
+
+h2{
+    font-size:25px;
+    margin:12px 0 8px;
+}
+
+.description{
+    color:var(--muted);
+    line-height:1.6;
+    font-size:14px;
+}
+
+.field-label{
+    display:block;
+    margin:24px 0 9px;
+    color:#c9c3b8;
+    font-size:13px;
+}
+
+input{
+    width:100%;
+    min-width:0;
+    color:var(--text);
+    background:rgba(0,0,0,.35);
+    border:1px solid #39352e;
+    border-radius:13px;
+    padding:15px;
+    outline:none;
+    transition:.2s;
+}
+
+input:focus{
+    border-color:var(--gold2);
+    box-shadow:0 0 0 3px rgba(223,193,141,.08);
+}
+
+input[type="date"]{
+    color-scheme:dark;
+}
+
+.btn{
+    border:0;
+    border-radius:12px;
+    padding:13px 19px;
+    font-weight:700;
+    transition:transform .2s,opacity .2s;
+}
+
+.btn:active{transform:scale(.97)}
+
+.btn-gold{
+    background:linear-gradient(135deg,#f0d7a8,#c6a574);
+    color:#17130d;
+}
+
+.btn-dark{
+    color:#eee;
+    background:#252525;
+    border:1px solid #393939;
+}
+
+.btn-danger{
+    color:#f2b0a8;
+    background:rgba(119,43,43,.20);
+    border:1px solid rgba(229,141,141,.25);
+}
+
+.full{width:100%;margin-top:18px}
+
+.error{
+    color:var(--red);
+    font-size:13px;
+    margin-top:13px;
+}
+
 .hidden{display:none!important}
-.message{color:#e5c58d;margin-top:12px;font-size:14px}
-.booking{background:#101010;border:1px solid #333;border-radius:14px;padding:17px;margin:12px 0}
-.booking-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.booking strong{color:#e5c58d}
-.details{color:#aaa;font-size:14px;line-height:1.8;margin:12px 0}
-.status{font-size:12px;color:#8ed39b}
-.cancelled{color:#999}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap}
-.toolbar input{flex:1;min-width:150px;margin:0}
-.toolbar button{padding:12px 18px}
-.empty{color:#888;text-align:center;padding:30px}
-#logout{width:auto}
-@media(max-width:500px){body{padding:15px}.booking-top{align-items:flex-start;flex-direction:column}}
+
+.dashboard-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:15px;
+    margin:35px 0 22px;
+}
+
+.dashboard-title h2{
+    font-size:29px;
+    margin:8px 0 0;
+}
+
+.dashboard-title p{
+    color:var(--muted);
+    margin:8px 0 0;
+    font-size:13px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin-bottom:20px;
+}
+
+.stat{
+    padding:21px;
+    min-height:115px;
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.stat-number{
+    display:block;
+    margin-top:13px;
+    font-size:30px;
+    font-weight:750;
+}
+
+.stat-number.gold{color:var(--gold)}
+.stat-number.green{color:var(--green)}
+.stat-number.red{color:var(--red)}
+
+.filters{
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.filters h3{
+    margin:0 0 16px;
+    font-size:16px;
+}
+
+.filter-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr auto auto;
+    gap:10px;
+}
+
+.filter-grid input{height:48px}
+
+.filter-grid button{white-space:nowrap}
+
+.results-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:28px 2px 15px;
+    gap:10px;
+}
+
+.results-head h3{
+    margin:0;
+    font-size:18px;
+}
+
+.results-count{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.booking-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+
+.booking{
+    padding:21px;
+    position:relative;
+    overflow:hidden;
+}
+
+.booking::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:3px;
+    height:100%;
+    background:var(--gold2);
+    opacity:.8;
+}
+
+.booking.cancelled{
+    opacity:.58;
+}
+
+.booking-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.client-name{
+    color:var(--gold);
+    font-size:18px;
+    font-weight:700;
+    overflow-wrap:anywhere;
+}
+
+.status{
+    font-size:11px;
+    border-radius:30px;
+    padding:7px 10px;
+    white-space:nowrap;
+    background:rgba(143,210,160,.10);
+    color:var(--green);
+    border:1px solid rgba(143,210,160,.18);
+}
+
+.status.cancelled-status{
+    color:#aaa;
+    background:#252525;
+    border-color:#383838;
+}
+
+.booking-service{
+    margin:17px 0;
+    font-size:14px;
+    color:#ddd4c5;
+}
+
+.booking-details{
+    display:grid;
+    gap:11px;
+    color:#aaa;
+    font-size:13px;
+}
+
+.detail{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+}
+
+.detail-label{
+    color:#777;
+    min-width:60px;
+}
+
+.booking-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-top:21px;
+    padding-top:15px;
+    border-top:1px solid rgba(255,255,255,.07);
+}
+
+.booking-footer button{
+    font-size:12px;
+    padding:10px 13px;
+}
+
+.empty{
+    grid-column:1/-1;
+    padding:45px 20px;
+    text-align:center;
+    color:var(--muted);
+}
+
+.empty-symbol{
+    font-size:35px;
+    color:var(--gold2);
+    margin-bottom:12px;
+}
+
+.notice{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:14px;
+}
+
+.toast{
+    position:fixed;
+    left:50%;
+    bottom:25px;
+    transform:translate(-50%,20px);
+    opacity:0;
+    pointer-events:none;
+    background:#24211c;
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:13px;
+    padding:14px 20px;
+    z-index:30;
+    transition:.25s;
+    box-shadow:0 10px 40px #0008;
+    width:max-content;
+    max-width:90%;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translate(-50%,0);
+}
+
+.modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:grid;
+    place-items:center;
+    padding:20px;
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(10px);
+}
+
+.modal{
+    width:100%;
+    max-width:390px;
+    padding:27px;
+    background:linear-gradient(145deg,#24211c,#111);
+    border:1px solid rgba(223,193,141,.30);
+    border-radius:23px;
+    box-shadow:0 25px 90px #000a;
+    animation:modalIn .2s ease;
+}
+
+@keyframes modalIn{
+    from{opacity:0;transform:translateY(12px) scale(.98)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.modal-icon{
+    width:45px;
+    height:45px;
+    display:grid;
+    place-items:center;
+    color:var(--gold);
+    background:rgba(223,193,141,.10);
+    border-radius:14px;
+    font-size:22px;
+}
+
+.modal h3{
+    margin:20px 0 9px;
+    font-size:21px;
+}
+
+.modal p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+}
+
+.modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:23px;
+}
+
+.modal-actions button{flex:1}
+
+#logout{padding:11px 15px}
+
+@media(max-width:700px){
+    body{padding:18px 14px 45px}
+    .stats{gap:9px}
+    .stat{padding:15px;min-height:100px}
+    .stat-number{font-size:25px}
+    .booking-list{grid-template-columns:1fr}
+    .filter-grid{grid-template-columns:1fr 1fr}
+    .filter-grid button{height:46px}
+    .dashboard-title h2{font-size:24px}
+}
+
+@media(max-width:390px){
+    .brand h1{font-size:15px}
+    .brand p{font-size:9px}
+    .topbar{gap:8px}
+    #logout{font-size:11px;padding:10px}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:last-child{grid-column:1/-1}
+    .login-wrap{padding:23px;margin:55px auto}
+}
 </style>
 </head>
-<body>
-<div class="container">
 
-<header>
-<div>
-<h1>GENTLEMEN'S CLUB</h1>
-<div class="subtitle">ADMINISTRATION PANEL</div>
-</div>
-<button id="logout" class="secondary hidden">Вийти</button>
+<body>
+<div class="app">
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark">G</div>
+        <div>
+            <h1>GENTLEMEN'S CLUB</h1>
+            <p>ADMINISTRATION</p>
+        </div>
+    </div>
+
+    <button id="logout" class="btn btn-dark hidden">Вийти ↗</button>
 </header>
 
-<section id="login" class="card">
-<h2>Вхід адміністратора</h2>
-<label for="password">Пароль адміністратора</label>
-<input id="password" type="password" placeholder="Введіть пароль">
-<button id="loginButton" class="primary">Увійти</button>
-<div id="loginMessage" class="message"></div>
+<section id="login" class="glass login-wrap">
+    <div class="eyebrow">Private access</div>
+    <h2>Вітаємо, адміністраторе</h2>
+    <p class="description">Увійдіть до системи керування записами барбершопу.</p>
+
+    <label class="field-label" for="password">Пароль адміністратора</label>
+    <input id="password" type="password" placeholder="Ваш пароль" autocomplete="current-password">
+
+    <button id="loginButton" class="btn btn-gold full">Увійти до панелі</button>
+    <div id="loginMessage" class="error"></div>
 </section>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<h2>Записи клієнтів</h2>
-<div class="toolbar">
-<input id="dateFilter" type="date">
-<button id="filterButton" class="primary" style="width:auto">Знайти</button>
-<button id="allButton" class="secondary">Усі</button>
-</div>
-<div id="message" class="message"></div>
+<main id="dashboard" class="hidden">
+
+    <div class="dashboard-title">
+        <div>
+            <div class="eyebrow">Overview / 01</div>
+            <h2>Панель керування</h2>
+            <p>Усі записи вашого барбершопу в одному місці.</p>
+        </div>
+        <button id="refreshButton" class="btn btn-dark">↻ Оновити</button>
+    </div>
+
+    <section class="stats">
+        <div class="glass stat">
+            <span class="stat-label">Усього записів</span>
+            <strong id="totalCount" class="stat-number gold">0</strong>
+        </div>
+        <div class="glass stat">
+            <span class="stat-label">Підтверджено</span>
+            <strong id="activeCount" class="stat-number green">0</strong>
+        </div>
+        <div class="glass stat">
+            <span class="stat-label">Скасовано</span>
+            <strong id="cancelledCount" class="stat-number red">0</strong>
+        </div>
+    </section>
+
+    <section class="glass filters">
+        <h3>Пошук і фільтри</h3>
+
+        <div class="filter-grid">
+            <input id="searchInput" type="search" placeholder="Ім'я або телефон">
+            <input id="dateFilter" type="date">
+            <button id="filterButton" class="btn btn-gold">Знайти</button>
+            <button id="allButton" class="btn btn-dark">Усі записи</button>
+        </div>
+
+        <div class="notice" id="lastUpdated">Очікування даних...</div>
+    </section>
+
+    <div class="results-head">
+        <h3>Клієнти та записи</h3>
+        <span id="resultsCount" class="results-count">0 записів</span>
+    </div>
+
+    <section id="bookings" class="booking-list">
+        <div class="glass empty">Завантаження...</div>
+    </section>
+
+</main>
+
 </div>
 
-<div class="card">
-<div id="bookings">
-<div class="empty">Завантаження записів...</div>
-</div>
-</div>
-</section>
+<div id="toast" class="toast"></div>
 
+<div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-icon">!</div>
+        <h3>Скасувати запис?</h3>
+        <p>Цей час знову стане доступним для інших клієнтів. Дію можна буде побачити в історії записів.</p>
+        <div class="modal-actions">
+            <button id="modalClose" class="btn btn-dark">Назад</button>
+            <button id="modalConfirm" class="btn btn-danger">Скасувати</button>
+        </div>
+    </div>
 </div>
 
 <script>
 const API = "/api/admin/bookings";
 
 let adminPassword = "";
+let allBookings = [];
+let pendingBookingId = null;
 
-const loginSection = document.querySelector("#login");
-const dashboard = document.querySelector("#dashboard");
-const loginMessage = document.querySelector("#loginMessage");
-const message = document.querySelector("#message");
-const bookingsContainer = document.querySelector("#bookings");
+const $ = selector => document.querySelector(selector);
 
-async function apiRequest(method = "GET", body = null, date = "") {
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+function showToast(text){
+    const toast = $("#toast");
+    toast.textContent = text;
+    toast.classList.add("show");
+
+    setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+async function apiRequest(method = "GET", body = null, date = ""){
     let url = API;
 
-    if (date) {
+    if(date){
         url += "?date=" + encodeURIComponent(date);
     }
 
     const options = {
         method,
-        headers: {
-            "X-Admin-Password": adminPassword
+        headers:{
+            "X-Admin-Password":adminPassword
         }
     };
 
-    if (body) {
+    if(body){
         options.headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(body);
     }
 
     const response = await fetch(url, options);
-
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
+    if(!response.ok){
         throw new Error(data.error || "Помилка сервера");
     }
 
     return data;
 }
 
-async function login() {
-    const password = document.querySelector("#password").value;
+async function login(){
+    const password = $("#password").value;
 
-    if (!password) {
-        loginMessage.textContent = "Введіть пароль.";
+    if(!password){
+        $("#loginMessage").textContent = "Введіть пароль адміністратора.";
         return;
     }
 
     adminPassword = password;
+    $("#loginButton").disabled = true;
+    $("#loginButton").textContent = "Перевірка...";
 
-    try {
-        await apiRequest("GET");
+    try{
+        await apiRequest();
 
-        loginSection.classList.add("hidden");
-        dashboard.classList.remove("hidden");
-        document.querySelector("#logout").classList.remove("hidden");
+        $("#login").classList.add("hidden");
+        $("#dashboard").classList.remove("hidden");
+        $("#logout").classList.remove("hidden");
 
         await loadBookings();
 
-    } catch (error) {
+    }catch(error){
         adminPassword = "";
-        loginMessage.textContent = "Невірний пароль або помилка: " + error.message;
+        $("#loginMessage").textContent = "Не вдалося увійти: " + error.message;
+    }finally{
+        $("#loginButton").disabled = false;
+        $("#loginButton").textContent = "Увійти до панелі";
     }
 }
 
-async function loadBookings(date = "") {
-    bookingsContainer.innerHTML = '<div class="empty">Завантаження...</div>';
-    message.textContent = "";
+async function loadBookings(){
+    const date = $("#dateFilter").value;
 
-    try {
+    $("#bookings").innerHTML = '<div class="glass empty">Завантаження записів...</div>';
+
+    try{
         const data = await apiRequest("GET", null, date);
-        renderBookings(data.bookings || []);
-    } catch (error) {
-        bookingsContainer.innerHTML = "";
-        message.textContent = error.message;
+        allBookings = data.bookings || [];
+
+        updateStats(allBookings);
+        renderBookings();
+
+        $("#lastUpdated").textContent =
+            "Останнє оновлення: " +
+            new Intl.DateTimeFormat("uk-UA", {
+                hour:"2-digit",
+                minute:"2-digit"
+            }).format(new Date());
+
+    }catch(error){
+        $("#bookings").innerHTML =
+            '<div class="glass empty">Не вдалося завантажити записи.</div>';
+        showToast(error.message);
     }
 }
 
-function renderBookings(bookings) {
-    if (!bookings.length) {
-        bookingsContainer.innerHTML =
-            '<div class="empty">Записів не знайдено.</div>';
+function updateStats(bookings){
+    const active = bookings.filter(item => item.status === "confirmed").length;
+    const cancelled = bookings.filter(item => item.status === "cancelled").length;
+
+    $("#totalCount").textContent = bookings.length;
+    $("#activeCount").textContent = active;
+    $("#cancelledCount").textContent = cancelled;
+}
+
+function renderBookings(){
+    const search = $("#searchInput").value.trim().toLowerCase();
+
+    const filtered = allBookings.filter(item => {
+        const name = String(item.client_name || "").toLowerCase();
+        const phone = String(item.client_phone || "").toLowerCase();
+
+        return name.includes(search) || phone.includes(search);
+    });
+
+    $("#resultsCount").textContent =
+        filtered.length + " записів";
+
+    if(!filtered.length){
+        $("#bookings").innerHTML = `
+            <div class="glass empty">
+                <div class="empty-symbol">◇</div>
+                <strong>Записів не знайдено</strong>
+                <p>Спробуйте змінити пошук або дату.</p>
+            </div>
+        `;
         return;
     }
 
-    bookingsContainer.innerHTML = bookings.map(booking => {
-        const active = booking.status === "confirmed";
+    const serviceNames = {
+        haircut:"Чоловіча стрижка",
+        beard:"Оформлення бороди",
+        combo:"Комплексний догляд"
+    };
 
-        const serviceNames = {
-            haircut: "Чоловіча стрижка",
-            beard: "Оформлення бороди",
-            combo: "Комплексний догляд"
-        };
-
-        const date = escapeHTML(booking.booking_date);
-        const time = escapeHTML(booking.booking_time);
-        const name = escapeHTML(booking.client_name);
-        const phone = escapeHTML(booking.client_phone);
-        const service = serviceNames[booking.service_id] || escapeHTML(booking.service_id);
+    $("#bookings").innerHTML = filtered.map(item => {
+        const active = item.status === "confirmed";
 
         return `
-            <article class="booking">
+            <article class="glass booking ${active ? "" : "cancelled"}">
                 <div class="booking-top">
-                    <strong>${name}</strong>
-                    <span class="${active ? "status" : "cancelled"}">
-                        ${active ? "Підтверджено" : "Скасовано"}
+                    <div class="client-name">${escapeHTML(item.client_name)}</div>
+                    <span class="status ${active ? "" : "cancelled-status"}">
+                        ${active ? "● Підтверджено" : "Скасовано"}
                     </span>
                 </div>
 
-                <div class="details">
-                    Дата: ${date}<br>
-                    Час: ${time}<br>
-                    Послуга: ${service}<br>
-                    Телефон: ${phone}
+                <div class="booking-service">
+                    ${escapeHTML(serviceNames[item.service_id] || item.service_id)}
                 </div>
 
-                ${active ? `
-                    <button class="danger" data-cancel="${escapeHTML(booking.id)}">
-                        Скасувати запис
-                    </button>
-                ` : ""}
+                <div class="booking-details">
+                    <div class="detail">
+                        <span class="detail-label">Дата</span>
+                        <strong>${escapeHTML(item.booking_date)}</strong>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Час</span>
+                        <strong>${escapeHTML(item.booking_time)}</strong>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Телефон</span>
+                        <span>${escapeHTML(item.client_phone)}</span>
+                    </div>
+                </div>
+
+                <div class="booking-footer">
+                    <span class="results-count">ID: ${escapeHTML(String(item.id).slice(0,8))}</span>
+
+                    ${active ? `
+                        <button class="btn btn-danger" data-cancel="${escapeHTML(item.id)}">
+                            Скасувати запис
+                        </button>
+                    ` : `
+                        <span class="results-count">Завершено</span>
+                    `}
+                </div>
             </article>
         `;
     }).join("");
 
-    bookingsContainer.querySelectorAll("[data-cancel]").forEach(button => {
-        button.addEventListener("click", () => cancelBooking(button.dataset.cancel));
+    $("#bookings").querySelectorAll("[data-cancel]").forEach(button => {
+        button.addEventListener("click", () => {
+            pendingBookingId = button.dataset.cancel;
+            $("#modalBackdrop").classList.remove("hidden");
+        });
     });
 }
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-}
+async function cancelBooking(){
+    if(!pendingBookingId) return;
 
-async function cancelBooking(bookingId) {
-    if (!confirm("Скасувати цей запис?")) return;
+    const button = $("#modalConfirm");
+    button.disabled = true;
+    button.textContent = "Скасування...";
 
-    try {
-        await apiRequest("PATCH", { bookingId });
+    try{
+        await apiRequest("PATCH", {
+            bookingId:pendingBookingId
+        });
 
-        message.textContent = "Запис скасовано.";
-        await applyFilter();
+        $("#modalBackdrop").classList.add("hidden");
+        pendingBookingId = null;
 
-    } catch (error) {
-        message.textContent = error.message;
+        showToast("Запис успішно скасовано");
+        await loadBookings();
+
+    }catch(error){
+        showToast(error.message);
+    }finally{
+        button.disabled = false;
+        button.textContent = "Скасувати";
     }
 }
 
-async function applyFilter() {
-    const date = document.querySelector("#dateFilter").value;
-    await loadBookings(date);
+function logout(){
+    adminPassword = "";
+    allBookings = [];
+    pendingBookingId = null;
+
+    $("#password").value = "";
+    $("#loginMessage").textContent = "";
+
+    $("#dashboard").classList.add("hidden");
+    $("#login").classList.remove("hidden");
+    $("#logout").classList.add("hidden");
 }
 
-document.querySelector("#loginButton").addEventListener("click", login);
+$("#loginButton").addEventListener("click", login);
 
-document.querySelector("#password").addEventListener("keydown", event => {
-    if (event.key === "Enter") login();
+$("#password").addEventListener("keydown", event => {
+    if(event.key === "Enter") login();
 });
 
-document.querySelector("#filterButton").addEventListener("click", applyFilter);
+$("#logout").addEventListener("click", logout);
+$("#refreshButton").addEventListener("click", loadBookings);
+$("#filterButton").addEventListener("click", loadBookings);
 
-document.querySelector("#allButton").addEventListener("click", () => {
-    document.querySelector("#dateFilter").value = "";
+$("#allButton").addEventListener("click", () => {
+    $("#dateFilter").value = "";
     loadBookings();
 });
 
-document.querySelector("#logout").addEventListener("click", () => {
-    adminPassword = "";
-    document.querySelector("#password").value = "";
-    dashboard.classList.add("hidden");
-    loginSection.classList.remove("hidden");
-    document.querySelector("#logout").classList.add("hidden");
+$("#searchInput").addEventListener("input", renderBookings);
+
+$("#modalClose").addEventListener("click", () => {
+    pendingBookingId = null;
+    $("#modalBackdrop").classList.add("hidden");
+});
+
+$("#modalConfirm").addEventListener("click", cancelBooking);
+
+$("#modalBackdrop").addEventListener("click", event => {
+    if(event.target === $("#modalBackdrop")){
+        pendingBookingId = null;
+        $("#modalBackdrop").classList.add("hidden");
+    }
 });
 </script>
 </body>
