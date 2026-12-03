@@ -2,7 +2,9 @@
 function json(data, status = 200) {
     return Response.json(data, {
         status,
-        headers: { "Cache-Control": "no-store" }
+        headers: {
+            "Cache-Control": "no-store"
+        }
     });
 }
 
@@ -14,7 +16,9 @@ function authorize(request, env) {
 }
 
 function validDate(date) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return false;
+    }
 
     const parsed = new Date(`${date}T00:00:00Z`);
 
@@ -50,9 +54,13 @@ export async function onRequestGet({ request, env }) {
             success: true,
             blocks: result.results || []
         });
+
     } catch (error) {
         console.error("Schedule GET error:", error);
-        return json({ error: "Could not load schedule" }, 500);
+
+        return json({
+            error: "Could not load schedule"
+        }, 500);
     }
 }
 
@@ -67,14 +75,23 @@ export async function onRequestPost({ request, env }) {
     }
 
     try {
-        const data = await request.json();
+        let data;
+
+        try {
+            data = await request.json();
+        } catch {
+            return json({ error: "Invalid JSON body" }, 400);
+        }
 
         const date = String(data.date || "");
+
         const time = data.time == null || data.time === ""
             ? null
             : String(data.time);
 
-        const reason = String(data.reason || "").trim().slice(0, 120);
+        const reason = String(data.reason || "")
+            .trim()
+            .slice(0, 120);
 
         if (!validDate(date)) {
             return json({ error: "Invalid date" }, 400);
@@ -84,26 +101,95 @@ export async function onRequestPost({ request, env }) {
             return json({ error: "Invalid working time" }, 400);
         }
 
-        const existing = await env.DB.prepare(`
-            SELECT id
+        // Проверяем существующие блокировки на эту дату
+        const existingBlocks = await env.DB.prepare(`
+            SELECT id, block_time
             FROM schedule_blocks
             WHERE block_date = ?
-              AND COALESCE(block_time, '') = COALESCE(?, '')
-            LIMIT 1
-        `).bind(date, time).first();
+        `).bind(date).all();
 
-        if (existing) {
-            return json({ error: "This time is already blocked" }, 409);
+        const blocks = existingBlocks.results || [];
+
+        if (time !== null) {
+            // Если день уже закрыт, отдельный час блокировать бессмысленно
+            const dayAlreadyBlocked = blocks.some(
+                block => block.block_time === null
+            );
+
+            if (dayAlreadyBlocked) {
+                return json({
+                    error: "This entire day is already blocked"
+                }, 409);
+            }
+
+            // Проверяем повторную блокировку этого часа
+            const timeAlreadyBlocked = blocks.some(
+                block => block.block_time === time
+            );
+
+            if (timeAlreadyBlocked) {
+                return json({
+                    error: "This time is already blocked"
+                }, 409);
+            }
+
+        } else {
+            // Если закрываем весь день, проверяем любые блокировки на нём
+            if (blocks.length > 0) {
+                return json({
+                    error: "This date already has schedule blocks"
+                }, 409);
+            }
         }
 
+        // Проверяем подтверждённые записи клиентов
+        let existingBooking;
+
+        if (time !== null) {
+            existingBooking = await env.DB.prepare(`
+                SELECT id
+                FROM bookings
+                WHERE booking_date = ?
+                  AND booking_time = ?
+                  AND status = 'confirmed'
+                LIMIT 1
+            `).bind(date, time).first();
+
+        } else {
+            existingBooking = await env.DB.prepare(`
+                SELECT id
+                FROM bookings
+                WHERE booking_date = ?
+                  AND status = 'confirmed'
+                LIMIT 1
+            `).bind(date).first();
+        }
+
+        if (existingBooking) {
+            return json({
+                error: time !== null
+                    ? "This time has a confirmed booking. Cancel the booking first."
+                    : "This date has confirmed bookings. Cancel them first."
+            }, 409);
+        }
+
+        // Создаём блокировку
         const id = crypto.randomUUID();
 
         await env.DB.prepare(`
             INSERT INTO schedule_blocks (
-                id, block_date, block_time, reason
+                id,
+                block_date,
+                block_time,
+                reason
             )
             VALUES (?, ?, ?, ?)
-        `).bind(id, date, time, reason).run();
+        `).bind(
+            id,
+            date,
+            time,
+            reason
+        ).run();
 
         return json({
             success: true,
@@ -113,7 +199,19 @@ export async function onRequestPost({ request, env }) {
 
     } catch (error) {
         console.error("Schedule POST error:", error);
-        return json({ error: "Could not create schedule block" }, 500);
+
+        // Защита от конфликта уникального индекса
+        if (
+            String(error.message || "").toLowerCase().includes("unique")
+        ) {
+            return json({
+                error: "This schedule block already exists"
+            }, 409);
+        }
+
+        return json({
+            error: "Could not create schedule block"
+        }, 500);
     }
 }
 
@@ -148,8 +246,12 @@ export async function onRequestDelete({ request, env }) {
             success: true,
             message: "Schedule block removed"
         });
+
     } catch (error) {
         console.error("Schedule DELETE error:", error);
-        return json({ error: "Could not remove schedule block" }, 500);
+
+        return json({
+            error: "Could not remove schedule block"
+        }, 500);
     }
 }
