@@ -1,16 +1,27 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
+/* =================================
+   ROOT
+================================= */
+
 :root {
-    --bg: #0b0b0b;
-    --surface: #141413;
-    --surface-light: #1c1b19;
+    --bg: #090909;
+    --surface: #111110;
+    --surface-2: #181816;
+    --surface-3: #22211e;
+
     --gold: #c9a878;
-    --gold-light: #e8d0a8;
+    --gold-light: #e7d0a9;
+    --gold-dark: #94764d;
+
     --text: #f5f1e9;
     --muted: #99948a;
+
     --border: rgba(255,255,255,.09);
     --glass: rgba(255,255,255,.045);
+
+    --radius: 18px;
 }
 
 * {
@@ -32,15 +43,18 @@ a {
     text-decoration: none;
 }
 
-button, input, select {
+button,
+input {
     font: inherit;
 }
 
-button, a {
+button {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* HEADER */
+/* =================================
+   HEADER
+================================= */
 
 .header {
     height: 84px;
@@ -48,14 +62,17 @@ button, a {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     z-index: 100;
-    background: rgba(11,11,11,.68);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+
+    background: rgba(10,10,10,.72);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
     border-bottom: 1px solid var(--border);
 }
 
@@ -91,9 +108,11 @@ button, a {
     padding: 13px 22px;
     border: 1px solid var(--gold);
     color: var(--gold);
+
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
+
     transition: .3s;
 }
 
@@ -113,29 +132,45 @@ button, a {
     cursor: pointer;
 }
 
-/* HERO */
+/* =================================
+   HERO
+================================= */
 
 .hero {
     min-height: 760px;
     height: 100vh;
+
     display: flex;
     align-items: center;
+
     padding: 100px 12% 60px;
+
     position: relative;
     overflow: hidden;
+
     background:
-        linear-gradient(90deg, rgba(8,8,8,.97) 0%, rgba(8,8,8,.75) 48%, rgba(8,8,8,.2) 100%),
-        url("https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1800") center/cover;
+        linear-gradient(
+            90deg,
+            rgba(8,8,8,.97),
+            rgba(8,8,8,.75),
+            rgba(8,8,8,.2)
+        ),
+        url("https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1800")
+        center/cover;
 }
 
 .hero::after {
     content: "G";
+
     position: absolute;
     right: 7%;
     top: 50%;
+
     transform: translateY(-50%);
+
     font-family: 'Playfair Display', serif;
     font-size: clamp(250px, 40vw, 600px);
+
     color: rgba(255,255,255,.035);
     pointer-events: none;
 }
@@ -180,24 +215,34 @@ button, a {
 .primary-button {
     display: inline-block;
     margin-top: 35px;
+
     padding: 18px 30px;
-    background: var(--gold);
+
+    background: linear-gradient(
+        135deg,
+        var(--gold-light),
+        var(--gold)
+    );
+
     color: #111;
     border: 1px solid var(--gold);
+
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 2px;
+
     cursor: pointer;
     transition: .3s;
 }
 
 .primary-button:hover {
-    background: var(--gold-light);
     transform: translateY(-4px);
     box-shadow: 0 12px 35px rgba(199,168,120,.2);
 }
 
-/* GENERAL SECTIONS */
+/* =================================
+   GENERAL SECTIONS
+================================= */
 
 .services,
 .about,
@@ -221,7 +266,9 @@ button, a {
     margin-bottom: 45px;
 }
 
-/* SERVICES */
+/* =================================
+   SERVICES
+================================= */
 
 .services {
     background: var(--surface);
@@ -235,16 +282,22 @@ button, a {
 
 .service-card {
     padding: 35px 28px;
-    background: linear-gradient(145deg, #20201e, #131312);
+
+    background: linear-gradient(
+        145deg,
+        #20201e,
+        #131312
+    );
+
     border: 1px solid var(--border);
     border-radius: 4px;
+
     transition: .35s;
 }
 
 .service-card:hover {
     transform: translateY(-8px);
     border-color: rgba(201,168,120,.55);
-    background: #22201c;
 }
 
 .service-card span {
@@ -256,6 +309,7 @@ button, a {
 .service-card h3 {
     margin-top: 28px;
     margin-bottom: 14px;
+
     font-family: 'Playfair Display', serif;
     font-size: 23px;
 }
@@ -274,12 +328,19 @@ button, a {
     font-size: 13px;
 }
 
-/* ABOUT */
+/* =================================
+   ABOUT
+================================= */
 
 .about {
     min-height: 450px;
+
     background:
-        radial-gradient(ellipse at 85% 50%, rgba(201,168,120,.10), transparent 45%),
+        radial-gradient(
+            ellipse at 85% 50%,
+            rgba(201,168,120,.10),
+            transparent 45%
+        ),
         var(--bg);
 }
 
@@ -300,7 +361,9 @@ button, a {
     max-width: 500px;
 }
 
-/* GALLERY */
+/* =================================
+   GALLERY
+================================= */
 
 .gallery {
     background: #111110;
@@ -316,8 +379,10 @@ button, a {
     display: block;
     width: 100%;
     height: 340px;
+
     object-fit: cover;
     filter: grayscale(25%);
+
     transition: .5s;
 }
 
@@ -326,7 +391,9 @@ button, a {
     transform: scale(1.025);
 }
 
-/* TEAM */
+/* =================================
+   TEAM
+================================= */
 
 .team {
     background: var(--surface);
@@ -341,8 +408,10 @@ button, a {
 .team-card {
     padding: 30px 20px;
     text-align: center;
+
     border: 1px solid var(--border);
     background: var(--glass);
+
     transition: .3s;
 }
 
@@ -355,11 +424,19 @@ button, a {
     width: 100px;
     height: 100px;
     margin: 0 auto 22px;
+
     display: grid;
     place-items: center;
+
     border-radius: 50%;
     border: 1px solid var(--gold);
-    background: linear-gradient(145deg, #35302a, #141311);
+
+    background: linear-gradient(
+        145deg,
+        #35302a,
+        #141311
+    );
+
     color: var(--gold);
     font-family: 'Playfair Display', serif;
     font-size: 30px;
@@ -376,70 +453,449 @@ button, a {
     font-size: 12px;
 }
 
-/* BOOKING */
+/* =================================
+   BOOKING
+================================= */
 
 .booking {
+    position: relative;
+    overflow: hidden;
+
     background:
-        radial-gradient(ellipse at 50% 20%, rgba(201,168,120,.12), transparent 65%),
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(201,168,120,.13),
+            transparent 60%
+        ),
         var(--bg);
 }
 
 .booking-content {
-    max-width: 600px;
+    max-width: 620px;
     margin: auto;
+}
+
+.booking-content h2 {
+    margin-bottom: 15px;
 }
 
 .booking-description {
     color: var(--muted);
-    margin-top: -25px;
-    margin-bottom: 30px;
+    margin-bottom: 35px;
     font-size: 13px;
+    line-height: 1.8;
 }
 
 .booking-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
 }
 
 .booking-form label {
     color: var(--gold-light);
     font-size: 12px;
-    margin-top: 10px;
+    font-weight: 600;
+    margin-top: 13px;
 }
 
-.booking-form input,
-.booking-form select {
+.booking-form input {
     width: 100%;
-    padding: 16px;
+    min-height: 58px;
+
+    padding: 16px 18px;
+
     color: var(--text);
-    background: rgba(255,255,255,.045);
+    background: rgba(255,255,255,.035);
+
     border: 1px solid var(--border);
+    border-radius: 12px;
+
     outline: none;
-    border-radius: 3px;
+
+    transition: .3s;
 }
 
-.booking-form input:focus,
-.booking-form select:focus {
+.booking-form input::placeholder {
+    color: #69655e;
+}
+
+.booking-form input:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,120,.055);
+    box-shadow: 0 0 0 3px rgba(201,168,120,.08);
+}
+
+/* =================================
+   CUSTOM SERVICE SELECT
+================================= */
+
+.custom-select {
+    position: relative;
+    width: 100%;
+    z-index: 10;
+}
+
+.select-trigger {
+    width: 100%;
+    min-height: 64px;
+
+    padding: 18px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: var(--text);
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.075),
+        rgba(255,255,255,.025)
+    );
+
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px;
+
+    text-align: left;
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: .3s;
+}
+
+.select-trigger:hover,
+.select-trigger.is-open,
+.select-trigger.has-value {
     border-color: var(--gold);
 }
 
-.booking-form select option {
-    background: #191918;
+.select-arrow {
+    color: var(--gold);
+    font-size: 24px;
+    transition: transform .3s;
 }
 
-.booking-form .primary-button {
+.select-trigger.is-open .select-arrow {
+    transform: rotate(180deg);
+}
+
+.select-options {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 0;
     width: 100%;
+
+    padding: 7px;
+
+    background: rgba(24,23,21,.97);
+
+    border: 1px solid rgba(201,168,120,.35);
+    border-radius: 16px;
+
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    box-shadow: 0 20px 60px rgba(0,0,0,.55);
+
+    animation: dropdown .2s ease;
 }
 
-.success-message {
-    margin-top: 15px;
-    color: #9fd6a3;
-    line-height: 1.6;
+.select-options[hidden] {
+    display: none;
+}
+
+.service-option {
+    width: 100%;
+    padding: 16px 13px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--text);
+    background: transparent;
+
+    border: none;
+    border-radius: 10px;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+.service-option + .service-option {
+    border-top: 1px solid var(--border);
+}
+
+.service-option:hover,
+.service-option.selected {
+    background: rgba(201,168,120,.11);
+}
+
+.service-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.service-option-info strong {
     font-size: 13px;
 }
 
-/* CONTACT */
+.service-option-info small {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.service-option-price {
+    flex-shrink: 0;
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* =================================
+   CUSTOM CALENDAR
+================================= */
+
+.custom-calendar {
+    padding: 22px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.065),
+        rgba(255,255,255,.018)
+    );
+
+    border: 1px solid rgba(201,168,120,.24);
+    border-radius: 20px;
+
+    box-shadow:
+        0 15px 45px rgba(0,0,0,.22),
+        inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 25px;
+}
+
+.calendar-header button {
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--gold);
+    background: rgba(201,168,120,.09);
+
+    border: 1px solid rgba(201,168,120,.2);
+    border-radius: 12px;
+
+    font-size: 27px;
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+.calendar-header button:hover:not(:disabled) {
+    background: var(--gold);
+    color: #111;
+}
+
+.calendar-header button:disabled {
+    opacity: .2;
+    cursor: not-allowed;
+}
+
+.calendar-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-heading strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    color: var(--text);
+    text-align: center;
+}
+
+.calendar-heading span {
+    color: var(--gold);
+    font-size: 8px;
+    letter-spacing: 2px;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 13px;
+}
+
+.calendar-weekdays span {
+    color: var(--gold);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 8px 0;
+}
+
+.calendar-day {
+    width: 100%;
+    aspect-ratio: 1;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--text);
+    background: rgba(255,255,255,.035);
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: .22s;
+}
+
+.calendar-day:hover:not(:disabled) {
+    color: #111;
+    background: var(--gold-light);
+    transform: scale(1.07);
+}
+
+.calendar-day.today {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.calendar-day.selected {
+    color: #111;
+    background: linear-gradient(
+        135deg,
+        var(--gold-light),
+        var(--gold)
+    );
+
+    border-color: var(--gold-light);
+
+    box-shadow: 0 5px 20px rgba(201,168,120,.25);
+}
+
+.calendar-day.disabled {
+    color: #494741;
+    background: transparent;
+    cursor: not-allowed;
+    opacity: .35;
+}
+
+.calendar-empty {
+    aspect-ratio: 1;
+}
+
+.calendar-selected {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-top: 23px;
+    padding: 17px;
+
+    background: rgba(201,168,120,.07);
+    border: 1px solid rgba(201,168,120,.17);
+    border-radius: 12px;
+}
+
+.calendar-selected span {
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.calendar-selected strong {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.calendar-selected strong.has-date {
+    color: var(--gold-light);
+}
+
+/* =================================
+   BOOKING BUTTON
+================================= */
+
+.booking-submit {
+    width: 100%;
+    min-height: 60px;
+
+    border-radius: 12px;
+    margin-top: 20px;
+
+    background: linear-gradient(
+        135deg,
+        #e7d0a9,
+        #c9a878
+    );
+
+    box-shadow: 0 8px 25px rgba(201,168,120,.12);
+}
+
+.booking-submit:hover {
+    box-shadow: 0 10px 35px rgba(201,168,120,.25);
+    transform: translateY(-3px);
+}
+
+/* =================================
+   FORM MESSAGES
+================================= */
+
+.success-message,
+.error-message {
+    padding: 17px;
+    margin-top: 15px;
+
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+
+    animation: appear .35s ease;
+}
+
+.success-message {
+    color: #b9d9ae;
+    background: rgba(103,167,93,.09);
+    border: 1px solid rgba(103,167,93,.25);
+}
+
+.error-message {
+    color: #e5a09a;
+    background: rgba(190,75,65,.09);
+    border: 1px solid rgba(190,75,65,.25);
+}
+
+/* =================================
+   CONTACT
+================================= */
 
 .contact {
     background: var(--surface);
@@ -455,15 +911,19 @@ button, a {
     font-size: 14px;
 }
 
-/* FOOTER */
+/* =================================
+   FOOTER
+================================= */
 
 .footer {
     min-height: 100px;
     padding: 30px 7%;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 20px;
+
     background: #090909;
 }
 
@@ -473,12 +933,17 @@ button, a {
     letter-spacing: 2px;
 }
 
-/* SCROLL ANIMATION */
+/* =================================
+   SCROLL ANIMATIONS
+================================= */
 
 .reveal {
     opacity: 0;
     transform: translateY(30px);
-    transition: opacity .7s ease, transform .7s ease;
+
+    transition:
+        opacity .7s ease,
+        transform .7s ease;
 }
 
 .reveal.visible {
@@ -486,7 +951,37 @@ button, a {
     transform: translateY(0);
 }
 
-/* MOBILE */
+/* =================================
+   KEYFRAMES
+================================= */
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dropdown {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =================================
+   MOBILE
+================================= */
 
 @media (max-width: 768px) {
 
@@ -507,19 +1002,26 @@ button, a {
 
     .navigation {
         display: none;
+
         position: absolute;
         top: 72px;
         left: 5%;
         right: 5%;
+
         padding: 25px;
+
         flex-direction: column;
         align-items: flex-start;
         gap: 24px;
+
         background: rgba(20,20,19,.96);
+
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: 15px;
+
         backdrop-filter: blur(25px);
         -webkit-backdrop-filter: blur(25px);
+
         box-shadow: 0 20px 50px rgba(0,0,0,.4);
     }
 
@@ -594,7 +1096,46 @@ button, a {
         flex-direction: column;
         align-items: flex-start;
     }
+
+    .booking-content {
+        width: 100%;
+    }
+
+    .custom-calendar {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+        gap: 5px;
+    }
+
+    .calendar-day {
+        border-radius: 9px;
+        font-size: 12px;
+    }
+
+    .calendar-heading strong {
+        font-size: 17px;
+    }
+
+    .service-option {
+        padding: 17px 11px;
+    }
+
+    .service-option-info strong {
+        font-size: 12px;
+    }
+
+    .service-option-price {
+        font-size: 13px;
+    }
 }
+
+/* =================================
+   SMALL PHONES
+================================= */
 
 @media (max-width: 380px) {
 
@@ -615,11 +1156,35 @@ button, a {
     .eyebrow {
         letter-spacing: 2px;
     }
+
+    .calendar-weekdays,
+    .calendar-days {
+        gap: 3px;
+    }
+
+    .calendar-day {
+        font-size: 11px;
+        border-radius: 7px;
+    }
+
+    .custom-calendar {
+        padding: 12px;
+    }
 }
 
-/* REDUCED MOTION */
+/* =================================
+   ACCESSIBILITY
+================================= */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 4px;
+}
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
