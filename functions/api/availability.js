@@ -8,16 +8,16 @@ function json(data, status = 200) {
     });
 }
 
-function isValidDate(date) {
+function validDate(date) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         return false;
     }
 
-    const parsedDate = new Date(`${date}T00:00:00Z`);
+    const parsed = new Date(`${date}T00:00:00Z`);
 
     return (
-        !Number.isNaN(parsedDate.getTime()) &&
-        parsedDate.toISOString().slice(0, 10) === date
+        !Number.isNaN(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === date
     );
 }
 
@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
         const url = new URL(request.url);
         const date = url.searchParams.get("date");
 
-        if (!date || !isValidDate(date)) {
+        if (!date || !validDate(date)) {
             return json({
                 success: false,
                 error: "Invalid date. Use YYYY-MM-DD."
@@ -34,51 +34,52 @@ export async function onRequestGet({ request, env }) {
         }
 
         if (!env.DB) {
-            throw new Error("D1 database binding DB is missing.");
+            return json({
+                success: false,
+                error: "Database unavailable."
+            }, 500);
         }
 
-        // Получаем подтверждённые записи
-        const bookingsResult = await env.DB.prepare(`
-            SELECT booking_time
-            FROM bookings
-            WHERE booking_date = ?
-              AND status = 'confirmed'
-            ORDER BY booking_time
-        `)
-        .bind(date)
-        .all();
+        const [bookingsResult, blocksResult, dayBlock] =
+            await Promise.all([
+                env.DB.prepare(`
+                    SELECT booking_time
+                    FROM bookings
+                    WHERE booking_date = ?
+                      AND status = 'confirmed'
+                    ORDER BY booking_time
+                `).bind(date).all(),
 
-        const bookedTimes = (bookingsResult.results || []).map(
-            booking => booking.booking_time
-        );
+                env.DB.prepare(`
+                    SELECT block_time, reason
+                    FROM schedule_blocks
+                    WHERE block_date = ?
+                      AND block_time IS NOT NULL
+                    ORDER BY block_time
+                `).bind(date).all(),
 
-        // Получаем блокировки расписания
-        const blocksResult = await env.DB.prepare(`
-            SELECT block_time, reason
-            FROM schedule_blocks
-            WHERE block_date = ?
-        `)
-        .bind(date)
-        .all();
+                env.DB.prepare(`
+                    SELECT id, reason
+                    FROM schedule_blocks
+                    WHERE block_date = ?
+                      AND block_time IS NULL
+                    LIMIT 1
+                `).bind(date).first()
+            ]);
 
-        const blocks = blocksResult.results || [];
+        const bookedTimes = (bookingsResult.results || [])
+            .map(item => item.booking_time);
 
-        // Проверяем, закрыт ли весь день
-        const isClosed = blocks.some(
-            block => block.block_time === null
-        );
-
-        // Получаем заблокированные часы
-        const blockedTimes = blocks
-            .filter(block => block.block_time !== null)
-            .map(block => block.block_time);
+        const blockedTimes = (blocksResult.results || [])
+            .map(item => item.block_time);
 
         return json({
             success: true,
             date,
             bookedTimes,
             blockedTimes,
-            isClosed
+            dayBlocked: Boolean(dayBlock),
+            dayBlockReason: dayBlock?.reason || null
         });
 
     } catch (error) {
