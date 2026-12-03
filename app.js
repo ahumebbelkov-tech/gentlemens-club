@@ -1,7 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // MOBILE MENU
+    // МОБІЛЬНЕ МЕНЮ
 
     const header = document.querySelector(".header");
     const nav = document.querySelector(".navigation");
@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         menuButton.className = "menu-toggle";
         menuButton.textContent = "☰";
-        menuButton.setAttribute("aria-label", "Open menu");
+        menuButton.setAttribute("aria-label", "Відкрити меню");
         menuButton.setAttribute("aria-expanded", "false");
 
         header.insertBefore(menuButton, nav);
@@ -20,7 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const isOpen = nav.classList.toggle("active");
 
             menuButton.textContent = isOpen ? "✕" : "☰";
-            menuButton.setAttribute("aria-expanded", String(isOpen));
+            menuButton.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
         });
 
         nav.querySelectorAll("a").forEach(link => {
@@ -32,48 +35,71 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // BOOKING FORM
+    // ФОРМА ЗАПИСУ
 
     const booking = document.querySelector("#booking");
 
     if (booking) {
         booking.innerHTML = `
             <div class="booking-content">
-                <p class="eyebrow">YOUR NEXT EXPERIENCE</p>
-                <h2>BOOK YOUR VISIT</h2>
+
+                <p class="eyebrow">ТВІЙ НАСТУПНИЙ ВІЗИТ</p>
+
+                <h2>ОНЛАЙН-ЗАПИС</h2>
 
                 <p class="booking-description">
-                    Choose your service and leave your details.
+                    Обери послугу та залиш свої контактні дані.
                 </p>
 
                 <form id="booking-form" class="booking-form">
 
-                    <label for="client-name">Your name</label>
+                    <label for="client-name">
+                        Твоє ім'я
+                    </label>
+
                     <input
                         type="text"
                         id="client-name"
-                        placeholder="Enter your name"
+                        placeholder="Введи своє ім'я"
                         required
                         minlength="2"
+                        maxlength="60"
                     >
 
-                    <label for="client-phone">Phone number</label>
+                    <label for="client-phone">
+                        Номер телефону
+                    </label>
+
                     <input
                         type="tel"
                         id="client-phone"
-                        placeholder="+380..."
+                        placeholder="+380 00 000 00 00"
                         required
+                        pattern="[+0-9() -]{10,20}"
+                        title="Введи коректний номер телефону"
                     >
 
-                    <label for="service">Choose service</label>
+                    <label for="service">
+                        Обери послугу
+                    </label>
+
                     <select id="service" required>
-                        <option value="">Select a service</option>
-                        <option value="Haircut">Classic haircut</option>
-                        <option value="Beard">Beard styling</option>
-                        <option value="Combo">Haircut + beard</option>
+                        <option value="">Оберіть послугу</option>
+                        <option value="Чоловіча стрижка">
+                            Чоловіча стрижка — 600 ₴
+                        </option>
+                        <option value="Оформлення бороди">
+                            Оформлення бороди — 350 ₴
+                        </option>
+                        <option value="Комплексний догляд">
+                            Комплексний догляд — 850 ₴
+                        </option>
                     </select>
 
-                    <label for="booking-date">Preferred date</label>
+                    <label for="booking-date">
+                        Бажана дата
+                    </label>
+
                     <input
                         type="date"
                         id="booking-date"
@@ -81,10 +107,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     >
 
                     <button type="submit" class="primary-button">
-                        SEND REQUEST
+                        НАДІСЛАТИ ЗАЯВКУ
                     </button>
 
-                    <p id="booking-message" aria-live="polite"></p>
+                    <p
+                        id="booking-message"
+                        aria-live="polite"
+                    ></p>
 
                 </form>
             </div>
@@ -92,40 +121,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const dateInput = document.querySelector("#booking-date");
 
-        const today = new Date();
-        const localDate = new Date(
-            today.getTime() - today.getTimezoneOffset() * 60000
-        ).toISOString().split("T")[0];
+        function getLocalDate() {
+            const now = new Date();
 
-        dateInput.min = localDate;
+            return new Date(
+                now.getTime() - now.getTimezoneOffset() * 60000
+            ).toISOString().split("T")[0];
+        }
+
+        dateInput.min = getLocalDate();
 
         const form = document.querySelector("#booking-form");
         const message = document.querySelector("#booking-message");
 
-        form.addEventListener("submit", (event) => {
+        form.addEventListener("submit", event => {
             event.preventDefault();
 
             if (!form.reportValidity()) return;
 
-            const name = document.querySelector("#client-name").value.trim();
-            const phone = document.querySelector("#client-phone").value.trim();
-            const service = document.querySelector("#service").value;
+            const name = document
+                .querySelector("#client-name")
+                .value.trim();
+
+            const phone = document
+                .querySelector("#client-phone")
+                .value.trim();
+
+            const service = document
+                .querySelector("#service")
+                .value;
+
             const date = dateInput.value;
 
             message.textContent =
-                `Thank you, ${name}! Your demo request has been prepared.`;
+                `Дякуємо, ${name}! Демонстраційну заявку на послугу "${service}" на ${date} підготовлено.`;
 
             message.className = "success-message";
 
             form.reset();
-            dateInput.min = localDate;
+            dateInput.min = getLocalDate();
         });
     }
 
-    // SCROLL ANIMATIONS
+    // АНІМАЦІЯ ПОЯВИ БЛОКІВ
 
     const sections = document.querySelectorAll(
-        ".services, .about, .gallery, .booking, .contact"
+        ".services, .about, .gallery, .team, .booking, .contact"
     );
 
     sections.forEach(section => {
@@ -133,20 +174,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if ("IntersectionObserver" in window) {
+
         const observer = new IntersectionObserver(entries => {
+
             entries.forEach(entry => {
+
                 if (entry.isIntersecting) {
+
                     entry.target.classList.add("visible");
+
                     observer.unobserve(entry.target);
                 }
+
             });
+
         }, {
             threshold: 0.12
         });
 
-        sections.forEach(section => observer.observe(section));
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
     } else {
-        sections.forEach(section => section.classList.add("visible"));
+
+        sections.forEach(section => {
+            section.classList.add("visible");
+        });
+
     }
 
 });
