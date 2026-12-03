@@ -9,779 +9,402 @@
 
 <style>
 :root {
-    --bg: #090909;
-    --panel: #141414;
-    --panel2: #1b1b1b;
-    --gold: #dfc18d;
-    --gold2: #b99a68;
-    --text: #f5f1e9;
-    --muted: #92908b;
-    --green: #8fd2a0;
-    --red: #e58d8d;
-    --border: rgba(223,193,141,.17);
+    --bg:#090909;
+    --panel:#141414;
+    --panel2:#1b1b1b;
+    --gold:#dfc18d;
+    --gold2:#b99a68;
+    --text:#f5f1e9;
+    --muted:#92908b;
+    --green:#8fd2a0;
+    --red:#e58d8d;
+    --border:rgba(223,193,141,.17);
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 25px 18px 60px;
-    color: var(--text);
+    margin:0;
+    min-height:100vh;
+    padding:25px 18px 60px;
+    color:var(--text);
     background:
-        radial-gradient(ellipse at 10% 0%, rgba(185,154,104,.12), transparent 35%),
-        radial-gradient(ellipse at 100% 50%, rgba(223,193,141,.05), transparent 35%),
+        radial-gradient(ellipse at 10% 0%,rgba(185,154,104,.12),transparent 35%),
+        radial-gradient(ellipse at 100% 50%,rgba(223,193,141,.05),transparent 35%),
         var(--bg);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 
-button, input {
-    font: inherit;
-}
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+button:disabled { opacity:.55;cursor:not-allowed; }
 
-button {
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-}
-
-.app {
-    max-width: 1120px;
-    margin: auto;
-}
-
-.hidden {
-    display: none !important;
-}
+.app { max-width:1120px;margin:auto; }
+.hidden { display:none!important; }
 
 .glass {
-    background: rgba(24,24,24,.88);
-    border: 1px solid var(--border);
-    border-radius: 23px;
-    box-shadow: 0 18px 55px rgba(0,0,0,.25);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background:rgba(24,24,24,.88);
+    border:1px solid var(--border);
+    border-radius:23px;
+    box-shadow:0 18px 55px rgba(0,0,0,.25);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
 }
-
-/* HEADER */
 
 .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 35px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:35px;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
+.brand { display:flex;align-items:center;gap:13px; }
 
 .brand-mark {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--gold2);
-    border-radius: 15px;
-    color: var(--gold);
-    background: linear-gradient(145deg,#302719,#111);
-    font-size: 23px;
-    font-weight: 800;
+    width:48px;height:48px;
+    display:grid;place-items:center;
+    border:1px solid var(--gold2);
+    border-radius:15px;
+    color:var(--gold);
+    background:linear-gradient(145deg,#302719,#111);
+    font-size:23px;font-weight:800;
 }
 
-.brand h1 {
-    margin: 0;
-    font-size: 17px;
-    letter-spacing: 2px;
-}
-
-.brand p {
-    margin: 5px 0 0;
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: 3px;
-}
-
-/* BUTTONS */
+.brand h1 { margin:0;font-size:17px;letter-spacing:2px; }
+.brand p { margin:5px 0 0;color:var(--muted);font-size:10px;letter-spacing:3px; }
 
 .btn {
-    border: 1px solid transparent;
-    border-radius: 13px;
-    padding: 13px 18px;
-    font-weight: 700;
-    transition: .2s ease;
+    border:1px solid transparent;
+    border-radius:13px;
+    padding:13px 18px;
+    font-weight:700;
+    transition:.2s ease;
 }
 
-.btn:active {
-    transform: scale(.97);
-}
+.btn:active { transform:scale(.97); }
+.btn-gold { color:#17130d;background:linear-gradient(135deg,#f0d7a8,#c6a574); }
+.btn-dark { color:var(--text);background:#242424;border-color:#393939; }
+.btn-danger { color:#f2b0a8;background:rgba(119,43,43,.2);border-color:rgba(229,141,141,.28); }
+.btn:hover { filter:brightness(1.1); }
+.full { width:100%;margin-top:18px; }
 
-.btn-gold {
-    color: #17130d;
-    background: linear-gradient(135deg,#f0d7a8,#c6a574);
-}
-
-.btn-dark {
-    color: var(--text);
-    background: #242424;
-    border-color: #393939;
-}
-
-.btn-danger {
-    color: #f2b0a8;
-    background: rgba(119,43,43,.2);
-    border-color: rgba(229,141,141,.28);
-}
-
-.btn:hover {
-    filter: brightness(1.1);
-}
-
-.full {
-    width: 100%;
-    margin-top: 18px;
-}
-
-/* LOGIN */
-
-.login-wrap {
-    max-width: 470px;
-    margin: 85px auto;
-    padding: 32px;
-}
+.login-wrap { max-width:470px;margin:85px auto;padding:32px; }
 
 .eyebrow {
-    color: var(--gold);
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
+    color:var(--gold);
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
 }
 
-h2 {
-    font-size: 25px;
-    margin: 12px 0 8px;
-}
-
-.description {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.6;
-}
+h2 { font-size:25px;margin:12px 0 8px; }
+.description { color:var(--muted);font-size:14px;line-height:1.6; }
 
 .field-label {
-    display: block;
-    margin: 24px 0 9px;
-    color: #c9c3b8;
-    font-size: 13px;
+    display:block;
+    margin:24px 0 9px;
+    color:#c9c3b8;
+    font-size:13px;
 }
 
-input {
-    width: 100%;
-    min-width: 0;
-    padding: 15px;
-    color: var(--text);
-    background: #0e0e0e;
-    border: 1px solid #39352e;
-    border-radius: 13px;
-    outline: none;
-    transition: .2s;
+input,select {
+    width:100%;
+    min-width:0;
+    padding:15px;
+    color:var(--text);
+    background:#0e0e0e;
+    border:1px solid #39352e;
+    border-radius:13px;
+    outline:none;
+    transition:.2s;
 }
 
-input:focus {
-    border-color: var(--gold2);
-    box-shadow: 0 0 0 3px rgba(223,193,141,.08);
+input:focus,select:focus {
+    border-color:var(--gold2);
+    box-shadow:0 0 0 3px rgba(223,193,141,.08);
 }
 
-input[type="date"] {
-    color-scheme: dark;
-}
+input[type="date"],select { color-scheme:dark; }
 
-.error {
-    color: var(--red);
-    font-size: 13px;
-    margin-top: 13px;
-}
-
-/* DASHBOARD */
+.error { color:var(--red);font-size:13px;margin-top:13px; }
 
 .dashboard-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 15px;
-    margin: 35px 0 23px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:15px;
+    margin:35px 0 23px;
 }
 
-.dashboard-title h2 {
-    margin: 8px 0 0;
-    font-size: 30px;
-}
-
-.dashboard-title p {
-    margin: 8px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-/* STATS */
+.dashboard-title h2 { margin:8px 0 0;font-size:30px; }
+.dashboard-title p { margin:8px 0 0;color:var(--muted);font-size:14px; }
 
 .stats {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 14px;
-    margin-bottom: 20px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
 }
 
-.stat {
-    padding: 23px;
-    min-height: 120px;
-}
+.stat { padding:23px;min-height:120px; }
+.stat-label { color:var(--muted);font-size:13px; }
+.stat-number { display:block;margin-top:13px;font-size:32px;font-weight:800; }
+.gold-text { color:var(--gold); }
+.green-text { color:var(--green); }
+.red-text { color:var(--red); }
 
-.stat-label {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.stat-number {
-    display: block;
-    margin-top: 13px;
-    font-size: 32px;
-    font-weight: 800;
-}
-
-.gold-text { color: var(--gold); }
-.green-text { color: var(--green); }
-.red-text { color: var(--red); }
-
-/* FILTERS */
-
-.filters {
-    padding: 22px;
-    margin-bottom: 22px;
-}
-
-.filters h3 {
-    margin: 0 0 16px;
-    font-size: 17px;
-}
+.filters { padding:22px;margin-bottom:22px; }
+.filters h3 { margin:0 0 16px;font-size:17px; }
 
 .filter-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto auto;
-    gap: 10px;
+    display:grid;
+    grid-template-columns:1fr 1fr auto auto;
+    gap:10px;
 }
 
-.filter-grid input {
-    height: 49px;
-}
+.filter-grid input { height:49px; }
+.filter-grid button { white-space:nowrap; }
 
-.filter-grid button {
-    white-space: nowrap;
-}
+.notice { margin-top:14px;color:var(--muted);font-size:12px;line-height:1.6; }
 
-.notice {
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-/* CALENDAR */
-
-.calendar-section {
-    padding: 23px;
-    margin-bottom: 27px;
-}
+.calendar-section { padding:23px;margin-bottom:27px; }
 
 .calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
 }
 
-.calendar-header h3 {
-    margin: 0;
-    font-size: 19px;
+.calendar-header h3 { margin:0;font-size:19px; }
+.calendar-controls { display:flex;align-items:center;gap:8px; }
+.calendar-controls button { min-width:40px;min-height:40px;padding:9px 12px; }
+.calendar-month { min-width:145px;text-align:center;color:var(--gold);font-weight:700; }
+
+.calendar-weekdays,.calendar-grid {
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:8px;
 }
 
-.calendar-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.calendar-controls button {
-    min-width: 40px;
-    min-height: 40px;
-    padding: 9px 12px;
-}
-
-.calendar-month {
-    min-width: 145px;
-    text-align: center;
-    color: var(--gold);
-    font-weight: 700;
-}
-
-.calendar-weekdays,
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7,minmax(0,1fr));
-    gap: 8px;
-}
-
-.calendar-weekdays {
-    margin-bottom: 10px;
-}
-
+.calendar-weekdays { margin-bottom:10px; }
 .calendar-weekdays span {
-    padding: 8px 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 1px;
+    padding:8px 0;
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:1px;
 }
 
 .calendar-day {
-    position: relative;
-    min-width: 0;
-    min-height: 70px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    color: var(--text);
-    background: #191919;
-    border: 1px solid rgba(255,255,255,.06);
-    border-radius: 13px;
-    transition: .2s;
+    position:relative;
+    min-width:0;
+    min-height:70px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    color:var(--text);
+    background:#191919;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:13px;
+    transition:.2s;
 }
 
-.calendar-day:hover {
-    border-color: var(--gold2);
-    background: #252117;
-}
-
-.calendar-day.today {
-    border-color: var(--green);
-}
-
-.calendar-day.selected {
-    color: #17130d;
-    background: linear-gradient(135deg,#f0d7a8,#c6a574);
-    border-color: var(--gold);
-}
-
-.calendar-day.empty-day {
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.calendar-day-number {
-    font-size: 15px;
-    font-weight: 750;
-}
-
-.calendar-day-count {
-    color: var(--green);
-    font-size: 10px;
-}
-
-.calendar-day.selected .calendar-day-count {
-    color: #302313;
-}
+.calendar-day:hover { border-color:var(--gold2);background:#252117; }
+.calendar-day.today { border-color:var(--green); }
+.calendar-day.selected { color:#17130d;background:linear-gradient(135deg,#f0d7a8,#c6a574);border-color:var(--gold); }
+.calendar-day.empty-day { visibility:hidden;pointer-events:none; }
+.calendar-day-number { font-size:15px;font-weight:750; }
+.calendar-day-count { color:var(--green);font-size:10px; }
+.calendar-day.selected .calendar-day-count { color:#302313; }
 
 .calendar-day.has-bookings::after {
-    content: "";
-    position: absolute;
-    top: 7px;
-    right: 7px;
-    width: 6px;
-    height: 6px;
-    background: var(--gold);
-    border-radius: 50%;
+    content:"";
+    position:absolute;
+    top:7px;right:7px;
+    width:6px;height:6px;
+    background:var(--gold);
+    border-radius:50%;
 }
 
-.calendar-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 17px;
-    margin-top: 18px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.calendar-legend span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.calendar-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--gold);
-}
-
-.calendar-dot.today-dot {
-    background: var(--green);
-}
+.calendar-legend { display:flex;flex-wrap:wrap;gap:17px;margin-top:18px;color:var(--muted);font-size:12px; }
+.calendar-legend span { display:flex;align-items:center;gap:7px; }
+.calendar-dot { width:8px;height:8px;border-radius:50%;background:var(--gold); }
+.calendar-dot.today-dot { background:var(--green); }
 
 .calendar-summary {
-    margin-top: 18px;
-    padding: 15px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    background: rgba(223,193,141,.06);
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
+    margin-top:18px;
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:rgba(223,193,141,.06);
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
 }
-
-.calendar-summary strong {
-    color: var(--gold);
-}
-
-/* BOOKING LIST */
+.calendar-summary strong { color:var(--gold); }
 
 .results-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin: 28px 2px 15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin:28px 2px 15px;
 }
+.results-head h3 { margin:0;font-size:19px; }
+.results-count { color:var(--muted);font-size:12px; }
 
-.results-head h3 {
-    margin: 0;
-    font-size: 19px;
-}
-
-.results-count {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.booking-list {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 14px;
-}
+.booking-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
 
 .booking {
-    position: relative;
-    overflow: hidden;
-    padding: 22px;
+    position:relative;
+    overflow:hidden;
+    padding:22px;
 }
 
 .booking::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 3px;
-    height: 100%;
-    background: var(--gold2);
+    content:"";
+    position:absolute;
+    left:0;top:0;
+    width:3px;height:100%;
+    background:var(--gold2);
 }
 
-.booking.cancelled {
-    opacity: .58;
-}
+.booking.cancelled { opacity:.58; }
 
-.booking-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.client-name {
-    color: var(--gold);
-    font-size: 18px;
-    font-weight: 750;
-    overflow-wrap: anywhere;
-}
+.booking-top { display:flex;justify-content:space-between;align-items:flex-start;gap:10px; }
+.client-name { color:var(--gold);font-size:18px;font-weight:750;overflow-wrap:anywhere; }
 
 .status {
-    padding: 7px 11px;
-    border: 1px solid rgba(143,210,160,.18);
-    border-radius: 30px;
-    color: var(--green);
-    background: rgba(143,210,160,.1);
-    font-size: 11px;
-    white-space: nowrap;
+    padding:7px 11px;
+    border:1px solid rgba(143,210,160,.18);
+    border-radius:30px;
+    color:var(--green);
+    background:rgba(143,210,160,.1);
+    font-size:11px;
+    white-space:nowrap;
 }
 
-.cancelled-status {
-    color: #aaa;
-    background: #252525;
-    border-color: #383838;
-}
-
-.booking-service {
-    margin: 17px 0;
-    color: #ddd4c5;
-    font-size: 14px;
-}
-
-.booking-details {
-    display: grid;
-    gap: 11px;
-    color: #aaa;
-    font-size: 13px;
-}
-
-.detail {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.detail-label {
-    min-width: 60px;
-    color: #777;
-}
+.cancelled-status { color:#aaa;background:#252525;border-color:#383838; }
+.booking-service { margin:17px 0;color:#ddd4c5;font-size:14px; }
+.booking-details { display:grid;gap:11px;color:#aaa;font-size:13px; }
+.detail { display:flex;align-items:flex-start;gap:10px; }
+.detail-label { min-width:60px;color:#777; }
 
 .booking-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: 21px;
-    padding-top: 15px;
-    border-top: 1px solid rgba(255,255,255,.07);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-top:21px;
+    padding-top:15px;
+    border-top:1px solid rgba(255,255,255,.07);
 }
 
-.booking-footer button {
-    padding: 10px 13px;
-    font-size: 12px;
-}
+.booking-footer button { padding:10px 13px;font-size:12px; }
 
-.empty {
-    grid-column: 1/-1;
-    padding: 45px 20px;
-    text-align: center;
-    color: var(--muted);
-}
+.empty { grid-column:1/-1;padding:45px 20px;text-align:center;color:var(--muted); }
+.empty-symbol { margin-bottom:12px;color:var(--gold2);font-size:35px; }
 
-.empty-symbol {
-    margin-bottom: 12px;
-    color: var(--gold2);
-    font-size: 35px;
-}
-
-/* TOAST */
+.schedule-block { padding:18px; }
+.schedule-block strong { display:block;color:var(--gold);font-size:16px;margin-bottom:9px; }
+.schedule-block p { color:var(--muted);font-size:13px;margin:0 0 14px; }
+.schedule-block .btn { padding:10px 13px;font-size:12px; }
 
 .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 25px;
-    z-index: 80;
-    width: max-content;
-    max-width: 90%;
-    padding: 14px 20px;
-    color: var(--text);
-    background: #24211c;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    box-shadow: 0 10px 40px #0008;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%,20px);
-    transition: .25s;
+    position:fixed;
+    left:50%;bottom:25px;
+    z-index:80;
+    width:max-content;
+    max-width:90%;
+    padding:14px 20px;
+    color:var(--text);
+    background:#24211c;
+    border:1px solid var(--border);
+    border-radius:13px;
+    box-shadow:0 10px 40px #0008;
+    opacity:0;
+    pointer-events:none;
+    transform:translate(-50%,20px);
+    transition:.25s;
 }
 
-.toast.show {
-    opacity: 1;
-    transform: translate(-50%,0);
-}
-
-/* MODAL */
+.toast.show { opacity:1;transform:translate(-50%,0); }
 
 .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    background: rgba(0,0,0,.78);
-    backdrop-filter: blur(10px);
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:grid;
+    place-items:center;
+    padding:20px;
+    background:rgba(0,0,0,.78);
+    backdrop-filter:blur(10px);
 }
 
 .modal {
-    width: 100%;
-    max-width: 390px;
-    padding: 27px;
-    background: linear-gradient(145deg,#24211c,#111);
-    border: 1px solid rgba(223,193,141,.3);
-    border-radius: 23px;
-    box-shadow: 0 25px 90px #000a;
-    animation: modalIn .2s ease;
+    width:100%;
+    max-width:390px;
+    padding:27px;
+    background:linear-gradient(145deg,#24211c,#111);
+    border:1px solid rgba(223,193,141,.3);
+    border-radius:23px;
+    box-shadow:0 25px 90px #000a;
+    animation:modalIn .2s ease;
 }
 
 @keyframes modalIn {
-    from { opacity: 0; transform: translateY(12px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity:0;transform:translateY(12px) scale(.98); }
+    to { opacity:1;transform:translateY(0) scale(1); }
 }
 
 .modal-icon {
-    width: 45px;
-    height: 45px;
-    display: grid;
-    place-items: center;
-    color: var(--gold);
-    background: rgba(223,193,141,.1);
-    border-radius: 14px;
-    font-size: 22px;
+    width:45px;height:45px;
+    display:grid;place-items:center;
+    color:var(--gold);
+    background:rgba(223,193,141,.1);
+    border-radius:14px;
+    font-size:22px;
 }
 
-.modal h3 {
-    margin: 20px 0 9px;
-    font-size: 21px;
-}
-
-.modal p {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.modal-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 23px;
-}
-
-.modal-actions button {
-    flex: 1;
-}
-
-/* RESPONSIVE */
+.modal h3 { margin:20px 0 9px;font-size:21px; }
+.modal p { color:var(--muted);font-size:14px;line-height:1.6; }
+.modal-actions { display:flex;gap:10px;margin-top:23px; }
+.modal-actions button { flex:1; }
 
 @media(max-width:700px) {
-    body {
-        padding: 18px 14px 45px;
-    }
-
-    .stats {
-        gap: 9px;
-    }
-
-    .stat {
-        padding: 16px;
-        min-height: 100px;
-    }
-
-    .stat-number {
-        font-size: 26px;
-    }
-
-    .booking-list {
-        grid-template-columns: 1fr;
-    }
-
-    .filter-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .filter-grid button {
-        min-height: 46px;
-    }
-
-    .dashboard-title h2 {
-        font-size: 24px;
-    }
-
-    .calendar-section {
-        padding: 16px 12px;
-    }
-
-    .calendar-weekdays,
-    .calendar-grid {
-        gap: 5px;
-    }
-
-    .calendar-day {
-        min-height: 59px;
-        border-radius: 10px;
-    }
-
-    .calendar-day-number {
-        font-size: 13px;
-    }
-
-    .calendar-day-count {
-        font-size: 9px;
-    }
-
-    .calendar-month {
-        min-width: 100px;
-        font-size: 13px;
-    }
-
-    .calendar-controls {
-        gap: 4px;
-    }
-
-    .calendar-controls button {
-        min-width: 34px;
-        min-height: 36px;
-        padding: 7px;
-    }
-
-    .calendar-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
+    body { padding:18px 14px 45px; }
+    .stats { gap:9px; }
+    .stat { padding:16px;min-height:100px; }
+    .stat-number { font-size:26px; }
+    .booking-list { grid-template-columns:1fr; }
+    .filter-grid { grid-template-columns:1fr 1fr; }
+    .filter-grid button { min-height:46px; }
+    .dashboard-title h2 { font-size:24px; }
+    .calendar-section { padding:16px 12px; }
+    .calendar-weekdays,.calendar-grid { gap:5px; }
+    .calendar-day { min-height:59px;border-radius:10px; }
+    .calendar-day-number { font-size:13px; }
+    .calendar-day-count { font-size:9px; }
+    .calendar-month { min-width:100px;font-size:13px; }
+    .calendar-controls { gap:4px; }
+    .calendar-controls button { min-width:34px;min-height:36px;padding:7px; }
+    .calendar-header { align-items:flex-start;flex-direction:column; }
 }
 
 @media(max-width:390px) {
-    .brand h1 {
-        font-size: 14px;
-    }
-
-    .brand p {
-        font-size: 9px;
-    }
-
-    .topbar {
-        gap: 8px;
-    }
-
-    .stats {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .stat:last-child {
-        grid-column: 1/-1;
-    }
-
-    .login-wrap {
-        padding: 23px;
-        margin: 55px auto;
-    }
-
-    .booking-footer {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .calendar-controls {
-        width: 100%;
-        justify-content: space-between;
-    }
+    .brand h1 { font-size:14px; }
+    .brand p { font-size:9px; }
+    .topbar { gap:8px; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .stat:last-child { grid-column:1/-1; }
+    .login-wrap { padding:23px;margin:55px auto; }
+    .booking-footer { align-items:flex-start;flex-direction:column; }
+    .calendar-controls { width:100%;justify-content:space-between; }
 }
 </style>
 </head>
@@ -797,40 +420,20 @@ input[type="date"] {
             <p>ADMINISTRATION</p>
         </div>
     </div>
-
     <button id="logout" class="btn btn-dark hidden">Вийти ↗</button>
 </header>
 
-<!-- LOGIN -->
-
 <section id="login" class="glass login-wrap">
     <div class="eyebrow">Private access</div>
-
     <h2>Вітаємо, адміністраторе</h2>
+    <p class="description">Увійдіть до системи керування записами барбершопу.</p>
 
-    <p class="description">
-        Увійдіть до системи керування записами барбершопу.
-    </p>
+    <label class="field-label" for="password">Пароль адміністратора</label>
+    <input id="password" type="password" placeholder="Ваш пароль" autocomplete="current-password">
 
-    <label class="field-label" for="password">
-        Пароль адміністратора
-    </label>
-
-    <input
-        id="password"
-        type="password"
-        placeholder="Ваш пароль"
-        autocomplete="current-password"
-    >
-
-    <button id="loginButton" class="btn btn-gold full">
-        Увійти до панелі
-    </button>
-
+    <button id="loginButton" class="btn btn-gold full">Увійти до панелі</button>
     <div id="loginMessage" class="error"></div>
 </section>
-
-<!-- DASHBOARD -->
 
 <main id="dashboard" class="hidden">
 
@@ -840,114 +443,105 @@ input[type="date"] {
             <h2>Панель керування</h2>
             <p>Усі записи вашого барбершопу в одному місці.</p>
         </div>
-
-        <button id="refreshButton" class="btn btn-dark">
-            ↻ Оновити
-        </button>
+        <button id="refreshButton" class="btn btn-dark">↻ Оновити</button>
     </div>
 
-    <!-- STATISTICS -->
-
     <section class="stats">
-
         <div class="glass stat">
             <span class="stat-label">Усього записів</span>
             <strong id="totalCount" class="stat-number gold-text">0</strong>
         </div>
-
         <div class="glass stat">
             <span class="stat-label">Підтверджено</span>
             <strong id="activeCount" class="stat-number green-text">0</strong>
         </div>
-
         <div class="glass stat">
             <span class="stat-label">Скасовано</span>
             <strong id="cancelledCount" class="stat-number red-text">0</strong>
         </div>
-
     </section>
-
-    <!-- FILTERS -->
 
     <section class="glass filters">
         <h3>Пошук і фільтри</h3>
-
         <div class="filter-grid">
-
-            <input
-                id="searchInput"
-                type="search"
-                placeholder="Ім'я або телефон"
-            >
-
+            <input id="searchInput" type="search" placeholder="Ім'я або телефон">
             <input id="dateFilter" type="date">
-
-            <button id="filterButton" class="btn btn-gold">
-                Знайти
-            </button>
-
-            <button id="allButton" class="btn btn-dark">
-                Усі записи
-            </button>
-
+            <button id="filterButton" class="btn btn-gold">Знайти</button>
+            <button id="allButton" class="btn btn-dark">Усі записи</button>
         </div>
-
-        <div class="notice" id="lastUpdated">
-            Очікування даних...
-        </div>
+        <div class="notice" id="lastUpdated">Очікування даних...</div>
     </section>
 
-    <!-- CALENDAR -->
-
     <section class="glass calendar-section">
-
         <div class="calendar-header">
             <h3>Календар записів</h3>
-
             <div class="calendar-controls">
                 <button id="calendarPrev" class="btn btn-dark">‹</button>
-
                 <span id="calendarMonth" class="calendar-month"></span>
-
                 <button id="calendarNext" class="btn btn-dark">›</button>
-
-                <button id="calendarToday" class="btn btn-gold">
-                    Сьогодні
-                </button>
+                <button id="calendarToday" class="btn btn-gold">Сьогодні</button>
             </div>
         </div>
 
         <div class="calendar-weekdays">
-            <span>ПН</span>
-            <span>ВТ</span>
-            <span>СР</span>
-            <span>ЧТ</span>
-            <span>ПТ</span>
-            <span>СБ</span>
-            <span>НД</span>
+            <span>ПН</span><span>ВТ</span><span>СР</span>
+            <span>ЧТ</span><span>ПТ</span><span>СБ</span><span>НД</span>
         </div>
 
         <div id="calendarGrid" class="calendar-grid"></div>
 
         <div class="calendar-legend">
-            <span>
-                <i class="calendar-dot"></i>
-                Є записи
-            </span>
-
-            <span>
-                <i class="calendar-dot today-dot"></i>
-                Сьогодні
-            </span>
+            <span><i class="calendar-dot"></i> Є записи</span>
+            <span><i class="calendar-dot today-dot"></i> Сьогодні</span>
         </div>
 
-        <div id="calendarSummary" class="calendar-summary">
-            Обери дату в календарі.
-        </div>
-
+        <div id="calendarSummary" class="calendar-summary">Обери дату в календарі.</div>
     </section>
 
-    <!-- BOOKINGS -->
+    <!-- SCHEDULE MANAGEMENT -->
+
+    <section class="glass filters" id="scheduleSection">
+        <div class="eyebrow">Schedule / 02</div>
+        <h3 style="margin-top:10px">Керування графіком</h3>
+        <p class="description">Закривай окремі години або весь день для запису клієнтів.</p>
+
+        <label class="field-label" for="blockDate">Дата</label>
+        <input id="blockDate" type="date">
+
+        <label class="field-label" for="blockTime">Час</label>
+        <select id="blockTime">
+            <option value="">Весь день</option>
+            <option value="09:00">09:00</option>
+            <option value="10:00">10:00</option>
+            <option value="11:00">11:00</option>
+            <option value="12:00">12:00</option>
+            <option value="13:00">13:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+            <option value="16:00">16:00</option>
+            <option value="17:00">17:00</option>
+            <option value="18:00">18:00</option>
+            <option value="19:00">19:00</option>
+        </select>
+
+        <label class="field-label" for="blockReason">Причина блокування</label>
+        <input id="blockReason" type="text" maxlength="120" placeholder="Наприклад: вихідний або особисті справи">
+
+        <button id="addBlockButton" class="btn btn-gold full">Заблокувати час</button>
+
+        <div class="notice">
+            «Весь день» закриває всі години для запису на вибрану дату.
+        </div>
+
+        <div class="results-head">
+            <h3>Активні блокування</h3>
+            <button id="refreshScheduleButton" class="btn btn-dark">↻ Оновити</button>
+        </div>
+
+        <div id="scheduleBlocks" class="booking-list">
+            <div class="glass empty">Завантаження...</div>
+        </div>
+    </section>
 
     <div class="results-head">
         <h3>Клієнти та записи</h3>
@@ -961,87 +555,82 @@ input[type="date"] {
 </main>
 </div>
 
-<!-- TOAST -->
-
 <div id="toast" class="toast"></div>
 
-<!-- CANCEL MODAL -->
-
 <div id="modalBackdrop" class="modal-backdrop hidden">
-
     <div class="modal">
-
         <div class="modal-icon">!</div>
-
         <h3>Скасувати запис?</h3>
-
-        <p>
-            Цей час знову стане доступним для інших клієнтів.
-            Дію можна буде побачити в історії записів.
-        </p>
-
+        <p>Цей час знову стане доступним для інших клієнтів. Дію можна буде побачити в історії записів.</p>
         <div class="modal-actions">
-            <button id="modalClose" class="btn btn-dark">
-                Назад
-            </button>
-
-            <button id="modalConfirm" class="btn btn-danger">
-                Скасувати
-            </button>
+            <button id="modalClose" class="btn btn-dark">Назад</button>
+            <button id="modalConfirm" class="btn btn-danger">Скасувати</button>
         </div>
-
     </div>
 </div>
 
 <script>
 const API = "/api/admin/bookings";
+const SCHEDULE_API = "/api/admin/schedule";
 
 let adminPassword = "";
 let allBookings = [];
+let scheduleBlocks = [];
 let pendingBookingId = null;
 
 let calendarMonth = new Date();
 calendarMonth.setDate(1);
 
 let selectedCalendarDate = "";
+let refreshTimer = null;
 
 const $ = selector => document.querySelector(selector);
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
     })[char]);
 }
 
 function showToast(message) {
     const toast = $("#toast");
-
     toast.textContent = message;
     toast.classList.add("show");
 
-    setTimeout(() => {
-        toast.classList.remove("show");
-    }, 2600);
+    setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-/* API */
+function getTodayKey() {
+    const today = new Date();
+    return [
+        today.getFullYear(),
+        String(today.getMonth()+1).padStart(2,"0"),
+        String(today.getDate()).padStart(2,"0")
+    ].join("-");
+}
 
-async function apiRequest(method = "GET", body = null, date = "") {
+function dateKey(year,month,day) {
+    return [
+        year,
+        String(month+1).padStart(2,"0"),
+        String(day).padStart(2,"0")
+    ].join("-");
+}
+
+/* BOOKINGS API */
+
+async function apiRequest(method="GET",body=null,date="") {
     let url = API;
 
-    if (date) {
-        url += "?date=" + encodeURIComponent(date);
-    }
+    if (date) url += "?date=" + encodeURIComponent(date);
 
     const options = {
         method,
-        headers: {
-            "X-Admin-Password": adminPassword
-        }
+        headers: {"X-Admin-Password":adminPassword}
     };
 
     if (body) {
@@ -1049,13 +638,35 @@ async function apiRequest(method = "GET", body = null, date = "") {
         options.body = JSON.stringify(body);
     }
 
-    const response = await fetch(url, options);
-
+    const response = await fetch(url,options);
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
-        throw new Error(data.error || "Помилка сервера");
+    if (!response.ok) throw new Error(data.error || "Помилка сервера");
+
+    return data;
+}
+
+/* SCHEDULE API */
+
+async function scheduleRequest(method="GET",body=null,id="") {
+    let url = SCHEDULE_API;
+
+    if (id) url += "?id=" + encodeURIComponent(id);
+
+    const options = {
+        method,
+        headers: {"X-Admin-Password":adminPassword}
+    };
+
+    if (body) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
     }
+
+    const response = await fetch(url,options);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) throw new Error(data.error || "Помилка керування графіком");
 
     return data;
 }
@@ -1066,13 +677,11 @@ async function login() {
     const password = $("#password").value;
 
     if (!password) {
-        $("#loginMessage").textContent =
-            "Введіть пароль адміністратора.";
+        $("#loginMessage").textContent = "Введіть пароль адміністратора.";
         return;
     }
 
     adminPassword = password;
-
     $("#loginButton").disabled = true;
     $("#loginButton").textContent = "Перевірка...";
 
@@ -1084,12 +693,11 @@ async function login() {
         $("#logout").classList.remove("hidden");
 
         await loadBookings();
+        await loadScheduleBlocks();
 
     } catch (error) {
         adminPassword = "";
-
-        $("#loginMessage").textContent =
-            "Не вдалося увійти: " + error.message;
+        $("#loginMessage").textContent = "Не вдалося увійти: " + error.message;
 
     } finally {
         $("#loginButton").disabled = false;
@@ -1104,21 +712,18 @@ async function loadBookings() {
         '<div class="glass empty">Завантаження записів...</div>';
 
     try {
-        // Загружаем все записи, чтобы календарь
-        // мог показывать данные за каждый месяц.
         const data = await apiRequest("GET");
-
         allBookings = data.bookings || [];
 
-        updateStats(allBookings);
+        updateStats();
         renderCalendar();
         renderBookings();
 
         $("#lastUpdated").textContent =
             "Останнє оновлення: " +
             new Intl.DateTimeFormat("uk-UA", {
-                hour: "2-digit",
-                minute: "2-digit"
+                hour:"2-digit",
+                minute:"2-digit"
             }).format(new Date());
 
     } catch (error) {
@@ -1131,16 +736,11 @@ async function loadBookings() {
 
 /* STATISTICS */
 
-function updateStats(bookings) {
-    const active = bookings.filter(
-        item => item.status === "confirmed"
-    ).length;
+function updateStats() {
+    const active = allBookings.filter(item => item.status === "confirmed").length;
+    const cancelled = allBookings.filter(item => item.status === "cancelled").length;
 
-    const cancelled = bookings.filter(
-        item => item.status === "cancelled"
-    ).length;
-
-    $("#totalCount").textContent = bookings.length;
+    $("#totalCount").textContent = allBookings.length;
     $("#activeCount").textContent = active;
     $("#cancelledCount").textContent = cancelled;
 }
@@ -1148,121 +748,65 @@ function updateStats(bookings) {
 /* CALENDAR */
 
 const calendarMonthNames = [
-    "Січень",
-    "Лютий",
-    "Березень",
-    "Квітень",
-    "Травень",
-    "Червень",
-    "Липень",
-    "Серпень",
-    "Вересень",
-    "Жовтень",
-    "Листопад",
-    "Грудень"
+    "Січень","Лютий","Березень","Квітень",
+    "Травень","Червень","Липень","Серпень",
+    "Вересень","Жовтень","Листопад","Грудень"
 ];
-
-function dateKey(year, month, day) {
-    return [
-        year,
-        String(month + 1).padStart(2, "0"),
-        String(day).padStart(2, "0")
-    ].join("-");
-}
-
-function getTodayKey() {
-    const today = new Date();
-
-    return dateKey(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
-    );
-}
 
 function renderCalendar() {
     const grid = $("#calendarGrid");
-
-    if (!grid) return;
-
     const year = calendarMonth.getFullYear();
     const month = calendarMonth.getMonth();
 
-    $("#calendarMonth").textContent =
-        `${calendarMonthNames[month]} ${year}`;
+    $("#calendarMonth").textContent = `${calendarMonthNames[month]} ${year}`;
 
-    const firstDay = new Date(year, month, 1);
-    const offset = (firstDay.getDay() + 6) % 7;
-
-    const daysInMonth =
-        new Date(year, month + 1, 0).getDate();
+    const offset = (new Date(year,month,1).getDay()+6)%7;
+    const daysInMonth = new Date(year,month+1,0).getDate();
 
     const counts = {};
 
     allBookings.forEach(booking => {
         if (booking.status !== "confirmed") return;
-
-        counts[booking.booking_date] =
-            (counts[booking.booking_date] || 0) + 1;
+        counts[booking.booking_date] = (counts[booking.booking_date] || 0)+1;
     });
 
     grid.innerHTML = "";
 
-    for (let i = 0; i < offset; i++) {
+    for (let i=0;i<offset;i++) {
         const empty = document.createElement("div");
-
         empty.className = "calendar-day empty-day";
-
         grid.appendChild(empty);
     }
 
     const today = getTodayKey();
 
-    for (let day = 1; day <= daysInMonth; day++) {
-        const key = dateKey(year, month, day);
+    for (let day=1;day<=daysInMonth;day++) {
+        const key = dateKey(year,month,day);
         const count = counts[key] || 0;
 
         const button = document.createElement("button");
-
         button.type = "button";
         button.className = "calendar-day";
 
-        if (key === today) {
-            button.classList.add("today");
-        }
-
-        if (key === selectedCalendarDate) {
-            button.classList.add("selected");
-        }
-
-        if (count > 0) {
-            button.classList.add("has-bookings");
-        }
+        if (key===today) button.classList.add("today");
+        if (key===selectedCalendarDate) button.classList.add("selected");
+        if (count>0) button.classList.add("has-bookings");
 
         button.innerHTML = `
             <span class="calendar-day-number">${day}</span>
-            ${count > 0
-                ? `<span class="calendar-day-count">${count} записів</span>`
-                : ""}
+            ${count>0 ? `<span class="calendar-day-count">${count} записів</span>` : ""}
         `;
 
-        button.setAttribute(
-            "aria-label",
-            `${key}, ${count} підтверджених записів`
-        );
-
-        button.addEventListener("click", () => {
+        button.addEventListener("click",() => {
             selectedCalendarDate = key;
             $("#dateFilter").value = key;
-
             renderCalendar();
             renderBookings();
-
-            updateCalendarSummary(key, count);
+            updateCalendarSummary(key,count);
 
             $("#bookings").scrollIntoView({
-                behavior: "smooth",
-                block: "start"
+                behavior:"smooth",
+                block:"start"
             });
         });
 
@@ -1270,51 +814,39 @@ function renderCalendar() {
     }
 
     const summaryDate = selectedCalendarDate || today;
-
-    updateCalendarSummary(
-        summaryDate,
-        counts[summaryDate] || 0
-    );
+    updateCalendarSummary(summaryDate,counts[summaryDate] || 0);
 }
 
-function updateCalendarSummary(date, count) {
-    const formatted = new Intl.DateTimeFormat("uk-UA", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    }).format(new Date(date + "T12:00:00"));
+function updateCalendarSummary(date,count) {
+    const formatted = new Intl.DateTimeFormat("uk-UA",{
+        day:"numeric",
+        month:"long",
+        year:"numeric"
+    }).format(new Date(date+"T12:00:00"));
 
     $("#calendarSummary").innerHTML = `
         <strong>${escapeHTML(formatted)}</strong><br>
-        ${count > 0
-            ? `Підтверджених записів: ${count}`
-            : "Підтверджених записів на цю дату немає."}
+        ${count>0 ? `Підтверджених записів: ${count}` : "Підтверджених записів на цю дату немає."}
     `;
 }
 
 /* CALENDAR CONTROLS */
 
-$("#calendarPrev").addEventListener("click", () => {
-    calendarMonth.setMonth(calendarMonth.getMonth() - 1);
+$("#calendarPrev").addEventListener("click",() => {
+    calendarMonth.setMonth(calendarMonth.getMonth()-1);
     renderCalendar();
 });
 
-$("#calendarNext").addEventListener("click", () => {
-    calendarMonth.setMonth(calendarMonth.getMonth() + 1);
+$("#calendarNext").addEventListener("click",() => {
+    calendarMonth.setMonth(calendarMonth.getMonth()+1);
     renderCalendar();
 });
 
-$("#calendarToday").addEventListener("click", () => {
+$("#calendarToday").addEventListener("click",() => {
     const today = new Date();
 
-    calendarMonth = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        1
-    );
-
+    calendarMonth = new Date(today.getFullYear(),today.getMonth(),1);
     selectedCalendarDate = getTodayKey();
-
     $("#dateFilter").value = selectedCalendarDate;
 
     renderCalendar();
@@ -1324,30 +856,18 @@ $("#calendarToday").addEventListener("click", () => {
 /* RENDER BOOKINGS */
 
 function renderBookings() {
-    const search =
-        $("#searchInput").value.trim().toLowerCase();
-
+    const search = $("#searchInput").value.trim().toLowerCase();
     const date = $("#dateFilter").value;
 
     const filtered = allBookings.filter(item => {
-        const name =
-            String(item.client_name || "").toLowerCase();
+        const name = String(item.client_name || "").toLowerCase();
+        const phone = String(item.client_phone || "").toLowerCase();
 
-        const phone =
-            String(item.client_phone || "").toLowerCase();
-
-        const matchesSearch =
-            name.includes(search) ||
-            phone.includes(search);
-
-        const matchesDate =
-            !date || item.booking_date === date;
-
-        return matchesSearch && matchesDate;
+        return (name.includes(search) || phone.includes(search)) &&
+            (!date || item.booking_date===date);
     });
 
-    $("#resultsCount").textContent =
-        filtered.length + " записів";
+    $("#resultsCount").textContent = filtered.length+" записів";
 
     if (!filtered.length) {
         $("#bookings").innerHTML = `
@@ -1357,84 +877,61 @@ function renderBookings() {
                 <p>Спробуйте змінити пошук або дату.</p>
             </div>
         `;
-
         return;
     }
 
     const serviceNames = {
-        haircut: "Чоловіча стрижка",
-        beard: "Оформлення бороди",
-        combo: "Комплексний догляд"
+        haircut:"Чоловіча стрижка",
+        beard:"Оформлення бороди",
+        combo:"Комплексний догляд"
     };
 
     $("#bookings").innerHTML = filtered.map(item => {
-        const active = item.status === "confirmed";
+        const active = item.status==="confirmed";
 
         return `
             <article class="glass booking ${active ? "" : "cancelled"}">
-
                 <div class="booking-top">
-                    <div class="client-name">
-                        ${escapeHTML(item.client_name)}
-                    </div>
-
+                    <div class="client-name">${escapeHTML(item.client_name)}</div>
                     <span class="status ${active ? "" : "cancelled-status"}">
                         ${active ? "● Підтверджено" : "Скасовано"}
                     </span>
                 </div>
 
                 <div class="booking-service">
-                    ${escapeHTML(
-                        serviceNames[item.service_id] || item.service_id
-                    )}
+                    ${escapeHTML(serviceNames[item.service_id] || item.service_id)}
                 </div>
 
                 <div class="booking-details">
-
                     <div class="detail">
                         <span class="detail-label">Дата</span>
                         <strong>${escapeHTML(item.booking_date)}</strong>
                     </div>
-
                     <div class="detail">
                         <span class="detail-label">Час</span>
                         <strong>${escapeHTML(item.booking_time)}</strong>
                     </div>
-
                     <div class="detail">
                         <span class="detail-label">Телефон</span>
                         <span>${escapeHTML(item.client_phone)}</span>
                     </div>
-
                 </div>
 
                 <div class="booking-footer">
-
-                    <span class="results-count">
-                        ID: ${escapeHTML(String(item.id).slice(0, 8))}
-                    </span>
-
+                    <span class="results-count">ID: ${escapeHTML(String(item.id).slice(0,8))}</span>
                     ${active ? `
-                        <button
-                            class="btn btn-danger"
-                            data-cancel="${escapeHTML(item.id)}"
-                        >
+                        <button class="btn btn-danger" data-cancel="${escapeHTML(item.id)}">
                             Скасувати запис
                         </button>
-                    ` : `
-                        <span class="results-count">Скасовано</span>
-                    `}
-
+                    ` : `<span class="results-count">Скасовано</span>`}
                 </div>
-
             </article>
         `;
     }).join("");
 
     $("#bookings").querySelectorAll("[data-cancel]").forEach(button => {
-        button.addEventListener("click", () => {
+        button.addEventListener("click",() => {
             pendingBookingId = button.dataset.cancel;
-
             $("#modalBackdrop").classList.remove("hidden");
         });
     });
@@ -1446,21 +943,16 @@ async function cancelBooking() {
     if (!pendingBookingId) return;
 
     const button = $("#modalConfirm");
-
     button.disabled = true;
     button.textContent = "Скасування...";
 
     try {
-        await apiRequest("PATCH", {
-            bookingId: pendingBookingId
-        });
+        await apiRequest("PATCH",{bookingId:pendingBookingId});
 
         $("#modalBackdrop").classList.add("hidden");
-
         pendingBookingId = null;
 
         showToast("Запис успішно скасовано");
-
         await loadBookings();
 
     } catch (error) {
@@ -1472,68 +964,213 @@ async function cancelBooking() {
     }
 }
 
+/* LOAD SCHEDULE */
+
+async function loadScheduleBlocks() {
+    const container = $("#scheduleBlocks");
+
+    container.innerHTML =
+        '<div class="glass empty">Завантаження блокувань...</div>';
+
+    try {
+        const data = await scheduleRequest();
+        scheduleBlocks = data.blocks || [];
+        renderScheduleBlocks();
+
+    } catch (error) {
+        container.innerHTML =
+            '<div class="glass empty">Не вдалося завантажити блокування.</div>';
+
+        showToast(error.message);
+    }
+}
+
+/* RENDER SCHEDULE */
+
+function renderScheduleBlocks() {
+    const container = $("#scheduleBlocks");
+
+    if (!scheduleBlocks.length) {
+        container.innerHTML = `
+            <div class="glass empty">
+                <div class="empty-symbol">◇</div>
+                <strong>Блокувань поки немає</strong>
+                <p>Усі години доступні для запису.</p>
+            </div>
+        `;
+        return;
+    }
+
+    const sorted = [...scheduleBlocks].sort((a,b) => {
+        return String(a.block_date).localeCompare(String(b.block_date)) ||
+            String(a.block_time || "").localeCompare(String(b.block_time || ""));
+    });
+
+    container.innerHTML = sorted.map(block => `
+        <article class="glass schedule-block">
+            <strong>
+                ${escapeHTML(block.block_date)} ·
+                ${block.block_time ? escapeHTML(block.block_time) : "Весь день"}
+            </strong>
+            <p>${escapeHTML(block.reason || "Причину не вказано")}</p>
+            <button class="btn btn-danger" data-unblock="${escapeHTML(block.id)}">
+                Зняти блокування
+            </button>
+        </article>
+    `).join("");
+
+    container.querySelectorAll("[data-unblock]").forEach(button => {
+        button.addEventListener("click",() => {
+            removeScheduleBlock(button.dataset.unblock);
+        });
+    });
+}
+
+/* ADD SCHEDULE BLOCK */
+
+async function addScheduleBlock() {
+    const date = $("#blockDate").value;
+    const time = $("#blockTime").value || null;
+    const reason = $("#blockReason").value.trim();
+
+    if (!date) {
+        showToast("Оберіть дату.");
+        return;
+    }
+
+    if (date < getTodayKey()) {
+        showToast("Не можна блокувати минулу дату.");
+        return;
+    }
+
+    const existingBookings = allBookings.filter(item =>
+        item.status==="confirmed" &&
+        item.booking_date===date &&
+        (!time || item.booking_time===time)
+    );
+
+    if (existingBookings.length) {
+        showToast("На цей час уже є підтверджений запис. Спочатку скасуйте його.");
+        return;
+    }
+
+    const button = $("#addBlockButton");
+    button.disabled = true;
+    button.textContent = "Збереження...";
+
+    try {
+        await scheduleRequest("POST",{
+            date,
+            time,
+            reason
+        });
+
+        $("#blockReason").value = "";
+
+        showToast("Графік успішно оновлено.");
+
+        await loadScheduleBlocks();
+        await loadBookings();
+
+    } catch (error) {
+        showToast(error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Заблокувати час";
+    }
+}
+
+/* REMOVE SCHEDULE BLOCK */
+
+async function removeScheduleBlock(id) {
+    if (!confirm("Зняти це блокування?")) return;
+
+    try {
+        await scheduleRequest("DELETE",null,id);
+
+        showToast("Блокування знято.");
+
+        await loadScheduleBlocks();
+        await loadBookings();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+}
+
+/* FILTERS */
+
+$("#filterButton").addEventListener("click",() => {
+    selectedCalendarDate = $("#dateFilter").value;
+    renderCalendar();
+    renderBookings();
+});
+
+$("#allButton").addEventListener("click",() => {
+    $("#dateFilter").value = "";
+    selectedCalendarDate = "";
+    renderCalendar();
+    renderBookings();
+});
+
+$("#searchInput").addEventListener("input",renderBookings);
+
+$("#dateFilter").addEventListener("change",() => {
+    selectedCalendarDate = $("#dateFilter").value;
+    renderCalendar();
+    renderBookings();
+});
+
 /* LOGOUT */
 
 function logout() {
     adminPassword = "";
     allBookings = [];
+    scheduleBlocks = [];
     pendingBookingId = null;
+
+    if (refreshTimer) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+    }
 
     $("#password").value = "";
     $("#loginMessage").textContent = "";
-
     $("#dashboard").classList.add("hidden");
     $("#login").classList.remove("hidden");
     $("#logout").classList.add("hidden");
+
+    $("#bookings").innerHTML = "";
+    $("#scheduleBlocks").innerHTML = "";
 }
 
-/* FILTERS */
+/* EVENTS */
 
-$("#filterButton").addEventListener("click", () => {
-    selectedCalendarDate = $("#dateFilter").value;
+$("#loginButton").addEventListener("click",login);
 
-    renderCalendar();
-    renderBookings();
+$("#password").addEventListener("keydown",event => {
+    if (event.key==="Enter") login();
 });
 
-$("#allButton").addEventListener("click", () => {
-    $("#dateFilter").value = "";
-    selectedCalendarDate = "";
-
-    renderCalendar();
-    renderBookings();
+$("#logout").addEventListener("click",logout);
+$("#refreshButton").addEventListener("click",async () => {
+    await loadBookings();
+    await loadScheduleBlocks();
 });
 
-$("#searchInput").addEventListener("input", renderBookings);
+$("#addBlockButton").addEventListener("click",addScheduleBlock);
+$("#refreshScheduleButton").addEventListener("click",loadScheduleBlocks);
 
-$("#dateFilter").addEventListener("change", () => {
-    selectedCalendarDate = $("#dateFilter").value;
-
-    renderCalendar();
-    renderBookings();
-});
-
-/* EVENT LISTENERS */
-
-$("#loginButton").addEventListener("click", login);
-
-$("#password").addEventListener("keydown", event => {
-    if (event.key === "Enter") login();
-});
-
-$("#logout").addEventListener("click", logout);
-
-$("#refreshButton").addEventListener("click", loadBookings);
-
-$("#modalClose").addEventListener("click", () => {
+$("#modalClose").addEventListener("click",() => {
     pendingBookingId = null;
     $("#modalBackdrop").classList.add("hidden");
 });
 
-$("#modalConfirm").addEventListener("click", cancelBooking);
+$("#modalConfirm").addEventListener("click",cancelBooking);
 
-$("#modalBackdrop").addEventListener("click", event => {
-    if (event.target === $("#modalBackdrop")) {
+$("#modalBackdrop").addEventListener("click",event => {
+    if (event.target===$("#modalBackdrop")) {
         pendingBookingId = null;
         $("#modalBackdrop").classList.add("hidden");
     }
@@ -1541,32 +1178,27 @@ $("#modalBackdrop").addEventListener("click", event => {
 
 /* AUTO REFRESH */
 
-let refreshTimer = null;
-
 function startAutoRefresh() {
-    if (refreshTimer) {
-        clearInterval(refreshTimer);
-    }
+    if (refreshTimer) clearInterval(refreshTimer);
 
-    refreshTimer = setInterval(() => {
-        if (
-            adminPassword &&
-            !document.hidden &&
-            $("#dashboard").classList.contains("hidden") === false
-        ) {
-            loadBookings();
+    refreshTimer = setInterval(async () => {
+        if (adminPassword && !document.hidden &&
+            !$("#dashboard").classList.contains("hidden")) {
+            await loadBookings();
+            await loadScheduleBlocks();
         }
-    }, 30000);
+    },30000);
 }
 
 startAutoRefresh();
 
-document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange",() => {
     if (!document.hidden && adminPassword) {
         loadBookings();
+        loadScheduleBlocks();
     }
 });
-</script>
 
+</script>
 </body>
 </html>
