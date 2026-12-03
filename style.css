@@ -1,6 +1,6 @@
 
 /* =====================================
-   GENTLEMEN'S CLUB — DESIGN SYSTEM 4.0
+GENTLEMEN'S CLUB — DESIGN SYSTEM 4.1
 ===================================== */
 
 :root {
@@ -17,6 +17,13 @@
 
     --border: rgba(255,255,255,.09);
     --gold-border: rgba(201,168,120,.3);
+
+    --green: #83c98b;
+    --green-bg: rgba(100,190,115,.12);
+    --green-border: rgba(100,190,115,.4);
+
+    --occupied: #77736d;
+    --occupied-bg: rgba(255,255,255,.025);
 
     --radius: 16px;
 }
@@ -59,7 +66,7 @@ button {
 }
 
 /* =====================================
-   HEADER
+HEADER
 ===================================== */
 
 .header {
@@ -140,13 +147,13 @@ button {
     border-radius: 11px;
 
     color: var(--gold);
-    background: var(--glass, rgba(255,255,255,.05));
+    background: rgba(255,255,255,.05);
 
     font-size: 20px;
 }
 
 /* =====================================
-   HERO
+HERO
 ===================================== */
 
 .hero {
@@ -274,7 +281,7 @@ button {
 }
 
 /* =====================================
-   SECTIONS
+SECTIONS
 ===================================== */
 
 .section {
@@ -300,7 +307,7 @@ button {
 }
 
 /* =====================================
-   SERVICES
+SERVICES
 ===================================== */
 
 .services {
@@ -364,7 +371,7 @@ button {
 }
 
 /* =====================================
-   ABOUT
+ABOUT
 ===================================== */
 
 .about {
@@ -413,7 +420,7 @@ button {
 }
 
 /* =====================================
-   GALLERY
+GALLERY
 ===================================== */
 
 .gallery {
@@ -445,7 +452,7 @@ button {
 }
 
 /* =====================================
-   TEAM
+TEAM
 ===================================== */
 
 .team {
@@ -504,7 +511,7 @@ button {
 }
 
 /* =====================================
-   BOOKING SECTION
+BOOKING SECTION
 ===================================== */
 
 .booking {
@@ -587,8 +594,7 @@ button {
 }
 
 /* =====================================
-   CUSTOM SERVICE SELECT
-   IMPORTANT: NORMAL DOCUMENT FLOW
+CUSTOM SERVICE SELECT
 ===================================== */
 
 .custom-select {
@@ -639,8 +645,6 @@ button {
 .select-trigger.is-open .select-arrow {
     transform: rotate(180deg);
 }
-
-/* This block expands the page instead of overlaying the calendar. */
 
 .select-options {
     position: relative;
@@ -724,7 +728,7 @@ button {
 }
 
 /* =====================================
-   CALENDAR
+CALENDAR
 ===================================== */
 
 .custom-calendar {
@@ -885,6 +889,10 @@ button {
     cursor: not-allowed;
 }
 
+.calendar-day.closed {
+    text-decoration: line-through;
+}
+
 .calendar-selected {
     margin-top: 21px;
     padding: 16px;
@@ -916,18 +924,21 @@ button {
 }
 
 /* =====================================
-   TIME SELECTOR
+TIME SELECTOR
 ===================================== */
 
 .time-grid {
     width: 100%;
+
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
 }
 
 .time-option {
+    min-width: 0;
     min-height: 48px;
+    padding: 8px;
 
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -938,21 +949,135 @@ button {
     font-size: 13px;
     font-weight: 600;
 
-    transition: .2s;
+    transition:
+        background .2s,
+        border-color .2s,
+        color .2s,
+        transform .2s,
+        box-shadow .2s;
 }
 
-.time-option:hover {
-    border-color: var(--gold);
-    color: var(--gold);
+/* Вільний час */
+
+.time-option.available {
+    border-color: var(--green-border);
+    background: var(--green-bg);
+    color: var(--green);
 }
+
+.time-option.available:hover:not(:disabled) {
+    border-color: var(--green);
+    background: rgba(100,190,115,.2);
+    color: #b8edbd;
+    transform: translateY(-2px);
+}
+
+/* Зайнятий час */
+
+.time-option.occupied {
+    border-color: rgba(255,255,255,.045);
+    background: var(--occupied-bg);
+    color: var(--occupied);
+
+    opacity: .48;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+/* Обраний час */
 
 .time-option.selected {
-    background: var(--gold);
-    border-color: var(--gold);
+    background: linear-gradient(
+        135deg,
+        var(--gold-light),
+        var(--gold)
+    );
 
+    border-color: var(--gold-light);
     color: #111;
 
+    opacity: 1;
+    text-decoration: none;
+
     box-shadow: 0 5px 16px rgba(201,168,120,.2);
+
+    transform: translateY(-2px);
+}
+
+.time-option.selected:hover {
+    color: #111;
+    border-color: var(--gold-light);
+}
+
+/* Легенда статусів */
+
+.time-legend {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 17px;
+
+    margin-top: 9px;
+    padding: 14px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: rgba(255,255,255,.025);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+
+    display: inline-block;
+    border-radius: 50%;
+}
+
+.available-dot {
+    background: var(--green);
+    box-shadow: 0 0 9px rgba(131,201,139,.4);
+}
+
+.occupied-dot {
+    background: var(--occupied);
+}
+
+.selected-dot {
+    background: var(--gold);
+    box-shadow: 0 0 9px rgba(201,168,120,.4);
+}
+
+/* Повідомлення про відсутність часу */
+
+.time-unavailable {
+    grid-column: 1 / -1;
+
+    padding: 20px 16px;
+
+    border: 1px solid rgba(201,168,120,.2);
+    border-radius: 12px;
+
+    background: rgba(201,168,120,.055);
+
+    color: var(--gold-light);
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: center;
 }
 
 .time-placeholder {
@@ -970,7 +1095,7 @@ button {
 }
 
 /* =====================================
-   SUBMIT AND MESSAGES
+SUBMIT AND MESSAGES
 ===================================== */
 
 .booking-submit {
@@ -1010,7 +1135,7 @@ button {
 }
 
 /* =====================================
-   CONTACT
+CONTACT
 ===================================== */
 
 .contact {
@@ -1029,7 +1154,7 @@ button {
 }
 
 /* =====================================
-   FOOTER
+FOOTER
 ===================================== */
 
 .footer {
@@ -1052,7 +1177,7 @@ button {
 }
 
 /* =====================================
-   ANIMATIONS
+ANIMATIONS
 ===================================== */
 
 @keyframes appear {
@@ -1094,7 +1219,7 @@ button {
 }
 
 /* =====================================
-   TABLET
+TABLET
 ===================================== */
 
 @media (max-width: 950px) {
@@ -1122,7 +1247,7 @@ button {
 }
 
 /* =====================================
-   MOBILE
+MOBILE
 ===================================== */
 
 @media (max-width: 768px) {
@@ -1312,6 +1437,16 @@ button {
 
     .time-option {
         min-height: 46px;
+        font-size: 12px;
+    }
+
+    .time-legend {
+        gap: 12px;
+        padding: 13px 8px;
+    }
+
+    .legend-item {
+        font-size: 9px;
     }
 
     .footer {
@@ -1323,7 +1458,7 @@ button {
 }
 
 /* =====================================
-   SMALL PHONES
+SMALL PHONES
 ===================================== */
 
 @media (max-width: 380px) {
@@ -1372,10 +1507,14 @@ button {
         font-size: 10px;
     }
 
+    .time-legend {
+        gap: 9px;
+    }
+
 }
 
 /* =====================================
-   ACCESSIBILITY
+ACCESSIBILITY
 ===================================== */
 
 button:focus-visible,
