@@ -1,3 +1,17 @@
+
+const SERVICES = new Set([
+    "haircut",
+    "beard",
+    "combo"
+]);
+
+const WORKING_HOURS = new Set([
+    "09:00", "10:00", "11:00",
+    "12:00", "13:00", "14:00",
+    "15:00", "16:00", "17:00",
+    "18:00", "19:00"
+]);
+
 function json(data, status = 200) {
     return Response.json(data, {
         status,
@@ -7,10 +21,28 @@ function json(data, status = 200) {
     });
 }
 
+function getKyivDate() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Kyiv",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+}
+
+function getKyivTime() {
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Kyiv",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).format(new Date());
+}
+
 export async function onRequestPost({ request, env }) {
     try {
         if (!env.DB) {
-            throw new Error("D1 binding DB is missing");
+            return json({ error: "Database unavailable" }, 500);
         }
 
         const contentType = request.headers.get("content-type") || "";
@@ -32,15 +64,17 @@ export async function onRequestPost({ request, env }) {
             name.length > 80 ||
             phone.length < 7 ||
             phone.length > 25 ||
-            !/^[0-9+\-()\s]+$/.test(phone) ||
-            serviceId.length < 1 ||
-            serviceId.length > 50
+            !/^[0-9+\-()\s]+$/.test(phone)
         ) {
-            return json({ error: "Invalid client or service data" }, 400);
+            return json({ error: "Invalid client information" }, 400);
+        }
+
+        if (!SERVICES.has(serviceId)) {
+            return json({ error: "Unknown service" }, 400);
         }
 
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            return json({ error: "Invalid booking date" }, 400);
+            return json({ error: "Invalid date" }, 400);
         }
 
         const parsedDate = new Date(`${date}T00:00:00Z`);
@@ -52,8 +86,18 @@ export async function onRequestPost({ request, env }) {
             return json({ error: "Invalid calendar date" }, 400);
         }
 
-        if (!/^([01]\d|19):00$/.test(time) || time < "09:00") {
-            return json({ error: "Invalid booking time" }, 400);
+        const today = getKyivDate();
+
+        if (date < today) {
+            return json({ error: "Cannot book a past date" }, 400);
+        }
+
+        if (!WORKING_HOURS.has(time)) {
+            return json({ error: "Unavailable working time" }, 400);
+        }
+
+        if (date === today && time <= getKyivTime()) {
+            return json({ error: "This time has already passed" }, 400);
         }
 
         const id = crypto.randomUUID();
@@ -70,14 +114,7 @@ export async function onRequestPost({ request, env }) {
             )
             VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
         `)
-        .bind(
-            id,
-            name,
-            phone,
-            serviceId,
-            date,
-            time
-        )
+        .bind(id, name, phone, serviceId, date, time)
         .run();
 
         return json({
