@@ -5,157 +5,375 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b0b0b">
-    <meta name="description" content="GENTLEMEN'S CLUB — преміальний барбершоп. Стиль, точність та індивідуальний підхід.">
 
-    <title>GENTLEMEN'S CLUB — Преміальний барбершоп</title>
+    <meta name="description" content="GENTLEMEN'S CLUB — преміальний барбершоп. Чоловічі стрижки, оформлення бороди та онлайн-запис.">
+
+    <title>GENTLEMEN'S CLUB | Барбершоп</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header class="header">
-    <a href="#" class="logo">GENTLEMEN<span>.</span></a>
 
-    <nav class="navigation">
+    <a href="#" class="logo">
+        GENTLEMEN<span>.</span>
+    </a>
+
+    <button
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Відкрити меню"
+        aria-expanded="false"
+    >
+        ☰
+    </button>
+
+    <nav class="navigation" id="navigation">
         <a href="#services">Послуги</a>
         <a href="#about">Про нас</a>
         <a href="#gallery">Галерея</a>
+        <a href="#team">Барбери</a>
         <a href="#contact">Контакти</a>
     </nav>
 
-    <a href="#booking" class="header-button">ЗАПИСАТИСЯ</a>
+    <a href="#booking" class="header-button">
+        ЗАПИСАТИСЯ
+    </a>
+
 </header>
 
 <main>
 
-<section class="hero">
-    <div class="hero-content">
-        <p class="eyebrow">ПРЕМІАЛЬНИЙ БАРБЕРСЬКИЙ ДОСВІД</p>
+    <section class="hero">
 
-        <h1>
-            ТВІЙ СТИЛЬ.<br>
-            ТВОЇ <span>ПРАВИЛА.</span>
-        </h1>
+        <div class="hero-content">
 
-        <p class="hero-description">
-            Точність у кожному русі. Стиль у кожній деталі.
-            Досвід, створений для справжніх чоловіків.
-        </p>
+            <p class="eyebrow">
+                ПРЕМІАЛЬНИЙ БАРБЕРСЬКИЙ ДОСВІД
+            </p>
 
-        <a href="#booking" class="primary-button">
-            ЗАПИСАТИСЯ НА ВІЗИТ
-        </a>
-    </div>
-</section>
+            <h1>
+                ТВІЙ СТИЛЬ.<br>
+                ТВОЇ <span>ПРАВИЛА.</span>
+            </h1>
 
-<section id="services" class="services">
-    <p class="eyebrow">ЩО МИ ПРОПОНУЄМО</p>
-    <h2>НАШІ ПОСЛУГИ</h2>
+            <p class="hero-description">
+                Точність у кожному русі.
+                Стиль у кожній деталі.
+                Досвід, створений для справжніх чоловіків.
+            </p>
 
-    <div class="service-grid">
+            <a href="#booking" class="primary-button">
+                ЗАПИСАТИСЯ НА ВІЗИТ
+            </a>
 
-        <article class="service-card">
-            <span>01</span>
-            <h3>Чоловіча стрижка</h3>
-            <p>Індивідуальна стрижка з урахуванням твого стилю.</p>
-            <strong>Від 600 ₴</strong>
-        </article>
+        </div>
 
-        <article class="service-card">
-            <span>02</span>
-            <h3>Оформлення бороди</h3>
-            <p>Професійне моделювання та догляд за бородою.</p>
-            <strong>Від 350 ₴</strong>
-        </article>
+        <div class="hero-bottom">
+            <span>EST. 2026</span>
+            <span>YOUR STYLE. YOUR RULES.</span>
+        </div>
 
-        <article class="service-card">
-            <span>03</span>
-            <h3>Комплексний догляд</h3>
-            <p>Стрижка, борода та преміальний догляд.</p>
-            <strong>Від 850 ₴</strong>
-        </article>
+    </section>
 
-    </div>
-</section>
+    <section id="services" class="services section">
 
-<section id="about" class="about">
-    <div class="about-content">
-        <p class="eyebrow">НАША ФІЛОСОФІЯ</p>
+        <div class="section-heading">
+            <p class="eyebrow">ЩО МИ ПРОПОНУЄМО</p>
+            <h2>НАШІ ПОСЛУГИ</h2>
+        </div>
 
-        <h2>БІЛЬШЕ,<br>НІЖ ПРОСТО СТРИЖКА.</h2>
+        <div class="service-grid">
+
+            <article class="service-card">
+                <span class="service-number">01</span>
+                <h3>Чоловіча стрижка</h3>
+                <p>Індивідуальна стрижка з урахуванням твого стилю.</p>
+                <strong>Від 600 ₴</strong>
+            </article>
+
+            <article class="service-card">
+                <span class="service-number">02</span>
+                <h3>Оформлення бороди</h3>
+                <p>Професійне моделювання та догляд за бородою.</p>
+                <strong>Від 350 ₴</strong>
+            </article>
+
+            <article class="service-card">
+                <span class="service-number">03</span>
+                <h3>Комплексний догляд</h3>
+                <p>Стрижка, борода та преміальний догляд.</p>
+                <strong>Від 850 ₴</strong>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section id="about" class="about section">
+
+        <div class="about-content">
+
+            <p class="eyebrow">НАША ФІЛОСОФІЯ</p>
+
+            <h2>
+                БІЛЬШЕ,<br>
+                НІЖ ПРОСТО СТРИЖКА.
+            </h2>
+
+            <p>
+                Ми віримо, що стиль — це індивідуальність.
+                Кожна деталь має значення, кожна стрижка
+                має свою мету.
+            </p>
+
+            <a href="#booking" class="text-link">
+                ЗАПИСАТИСЯ <span>↗</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <section id="gallery" class="gallery section">
+
+        <div class="section-heading">
+            <p class="eyebrow">НАША МАЙСТЕРНІСТЬ</p>
+            <h2>НАШІ РОБОТИ</h2>
+        </div>
+
+        <div class="gallery-grid">
+
+            <img
+                src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900"
+                alt="Робота барбера"
+                loading="lazy"
+            >
+
+            <img
+                src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=900"
+                alt="Чоловіча стрижка"
+                loading="lazy"
+            >
+
+            <img
+                src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900"
+                alt="Оформлення бороди"
+                loading="lazy"
+            >
+
+        </div>
+
+    </section>
+
+    <section id="team" class="team section">
+
+        <div class="section-heading">
+            <p class="eyebrow">ЛЮДИ, ЯКІ СТВОРЮЮТЬ СТИЛЬ</p>
+            <h2>НАШІ БАРБЕРИ</h2>
+        </div>
+
+        <div class="team-grid">
+
+            <article class="team-card">
+                <div class="team-avatar">01</div>
+                <h3>Олександр</h3>
+                <p>Барбер-майстер</p>
+            </article>
+
+            <article class="team-card">
+                <div class="team-avatar">02</div>
+                <h3>Данило</h3>
+                <p>Старший барбер</p>
+            </article>
+
+            <article class="team-card">
+                <div class="team-avatar">03</div>
+                <h3>Михайло</h3>
+                <p>Майстер стилю</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section id="booking" class="booking section">
+
+        <div class="booking-intro">
+            <p class="eyebrow">ТВІЙ НАСТУПНИЙ ВІЗИТ</p>
+            <h2>ОНЛАЙН-ЗАПИС</h2>
+            <p>
+                Обери послугу, дату та зручний час.
+                Ми чекаємо на тебе.
+            </p>
+        </div>
+
+        <form id="booking-form" class="booking-form" novalidate>
+
+            <div class="form-field">
+                <label for="client-name">Твоє ім'я</label>
+                <input
+                    type="text"
+                    id="client-name"
+                    placeholder="Як тебе звати?"
+                    minlength="2"
+                    maxlength="60"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="client-phone">Номер телефону</label>
+                <input
+                    type="tel"
+                    id="client-phone"
+                    placeholder="+380 00 000 00 00"
+                    autocomplete="tel"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label>Послуга</label>
+
+                <div class="custom-select" id="service-select">
+
+                    <button
+                        type="button"
+                        class="select-trigger"
+                        id="service-trigger"
+                        aria-expanded="false"
+                    >
+                        <span id="service-selected">Обери послугу</span>
+                        <span class="select-arrow">⌄</span>
+                    </button>
+
+                    <div
+                        class="select-options"
+                        id="service-options"
+                        hidden
+                    ></div>
+
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label>Дата візиту</label>
+
+                <div class="custom-calendar">
+
+                    <div class="calendar-header">
+
+                        <button
+                            type="button"
+                            id="prev-month"
+                            aria-label="Попередній місяць"
+                        >‹</button>
+
+                        <div class="calendar-heading">
+                            <strong id="calendar-month"></strong>
+                            <span>ОБЕРИ ЗРУЧНИЙ ДЕНЬ</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="next-month"
+                            aria-label="Наступний місяць"
+                        >›</button>
+
+                    </div>
+
+                    <div class="calendar-weekdays">
+                        <span>ПН</span>
+                        <span>ВТ</span>
+                        <span>СР</span>
+                        <span>ЧТ</span>
+                        <span>ПТ</span>
+                        <span>СБ</span>
+                        <span>НД</span>
+                    </div>
+
+                    <div
+                        class="calendar-days"
+                        id="calendar-days"
+                    ></div>
+
+                    <div class="calendar-selected">
+                        <span>ОБРАНА ДАТА</span>
+                        <strong id="selected-date-label">
+                            Дату ще не обрано
+                        </strong>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label>Час візиту</label>
+
+                <div
+                    class="time-grid"
+                    id="time-grid"
+                ></div>
+            </div>
+
+            <button
+                type="submit"
+                class="primary-button booking-submit"
+            >
+                ПІДТВЕРДИТИ ЗАПИС
+            </button>
+
+            <div
+                id="booking-message"
+                class="booking-message"
+                aria-live="polite"
+                role="status"
+            ></div>
+
+        </form>
+
+    </section>
+
+    <section id="contact" class="contact section">
+
+        <p class="eyebrow">МИ ЧЕКАЄМО НА ТЕБЕ</p>
+
+        <h2>ЗУСТРІНЕМОСЯ?</h2>
 
         <p>
-            Ми віримо, що стиль — це індивідуальність.
-            Кожна деталь має значення, кожна стрижка має свою мету.
-            Ласкаво просимо до простору справжнього чоловічого стилю.
+            Твій новий стиль починається з одного візиту.
         </p>
 
         <a href="#booking" class="primary-button">
-            ВІДКРИТИ ДЛЯ СЕБЕ
+            ЗАПИСАТИСЯ
         </a>
-    </div>
-</section>
 
-<section id="gallery" class="gallery">
-    <p class="eyebrow">НАША МАЙСТЕРНІСТЬ</p>
-    <h2>НАШІ РОБОТИ</h2>
-
-    <div class="gallery-grid">
-        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900" alt="Робота барбера">
-        <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=900" alt="Чоловіча стрижка">
-        <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900" alt="Оформлення бороди">
-    </div>
-</section>
-
-<section class="team">
-    <p class="eyebrow">ЛЮДИ, ЯКІ СТВОРЮЮТЬ СТИЛЬ</p>
-    <h2>НАШІ БАРБЕРИ</h2>
-
-    <div class="team-grid">
-
-        <article class="team-card">
-            <div class="team-avatar">01</div>
-            <h3>Олександр</h3>
-            <p>Барбер-майстер</p>
-        </article>
-
-        <article class="team-card">
-            <div class="team-avatar">02</div>
-            <h3>Данило</h3>
-            <p>Старший барбер</p>
-        </article>
-
-        <article class="team-card">
-            <div class="team-avatar">03</div>
-            <h3>Михайло</h3>
-            <p>Майстер стилю</p>
-        </article>
-
-    </div>
-</section>
-
-<section id="booking" class="booking">
-    <!-- Форма запису створюється через app.js -->
-</section>
-
-<section id="contact" class="contact">
-    <p class="eyebrow">МИ ЧЕКАЄМО НА ТЕБЕ</p>
-    <h2>ЗУСТРІНЕМОСЯ?</h2>
-    <p>Твій новий стиль починається з одного візиту.</p>
-
-    <a href="#booking" class="primary-button">
-        ЗАПИСАТИСЯ
-    </a>
-</section>
+    </section>
 
 </main>
 
 <footer class="footer">
+
+    <a href="#" class="logo">
+        GENTLEMEN<span>.</span>
+    </a>
+
     <p>© 2026 GENTLEMEN'S CLUB</p>
+
     <p>РОЗРОБКА — RUVEXAL</p>
+
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js" defer></script>
 
 </body>
 </html>
