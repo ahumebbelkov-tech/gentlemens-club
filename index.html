@@ -4,9 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b0b0b">
+    <meta name="theme-color" content="#090909">
 
     <meta name="description" content="GENTLEMEN'S CLUB — преміальний барбершоп. Чоловічі стрижки, оформлення бороди та онлайн-запис.">
+
+    <meta property="og:title" content="GENTLEMEN'S CLUB | Барбершоп">
+    <meta property="og:description" content="Точність у кожному русі. Стиль у кожній деталі.">
+    <meta property="og:type" content="website">
 
     <title>GENTLEMEN'S CLUB | Барбершоп</title>
 
@@ -22,20 +26,22 @@
 
 <header class="header">
 
-    <a href="#" class="logo">
+    <a href="#" class="logo" aria-label="GENTLEMEN — головна">
         GENTLEMEN<span>.</span>
     </a>
 
     <button
         class="menu-toggle"
         id="menu-toggle"
+        type="button"
         aria-label="Відкрити меню"
         aria-expanded="false"
+        aria-controls="navigation"
     >
         ☰
     </button>
 
-    <nav class="navigation" id="navigation">
+    <nav class="navigation" id="navigation" aria-label="Головна навігація">
         <a href="#services">Послуги</a>
         <a href="#about">Про нас</a>
         <a href="#gallery">Галерея</a>
@@ -50,6 +56,8 @@
 </header>
 
 <main>
+
+    <!-- HERO -->
 
     <section class="hero">
 
@@ -82,6 +90,8 @@
         </div>
 
     </section>
+
+    <!-- SERVICES -->
 
     <section id="services" class="services section">
 
@@ -117,6 +127,8 @@
 
     </section>
 
+    <!-- ABOUT -->
+
     <section id="about" class="about section">
 
         <div class="about-content">
@@ -141,6 +153,8 @@
         </div>
 
     </section>
+
+    <!-- GALLERY -->
 
     <section id="gallery" class="gallery section">
 
@@ -173,6 +187,8 @@
 
     </section>
 
+    <!-- TEAM -->
+
     <section id="team" class="team section">
 
         <div class="section-heading">
@@ -204,21 +220,38 @@
 
     </section>
 
+    <!-- BOOKING -->
+
     <section id="booking" class="booking section">
 
         <div class="booking-intro">
+
             <p class="eyebrow">ТВІЙ НАСТУПНИЙ ВІЗИТ</p>
+
             <h2>ОНЛАЙН-ЗАПИС</h2>
+
             <p>
                 Обери послугу, дату та зручний час.
                 Ми чекаємо на тебе.
             </p>
+
         </div>
 
-        <form id="booking-form" class="booking-form" novalidate>
+        <form
+            id="booking-form"
+            class="booking-form"
+            novalidate
+            aria-label="Форма демонстраційного запису"
+        >
+
+            <!-- NAME -->
 
             <div class="form-field">
-                <label for="client-name">Твоє ім'я</label>
+
+                <label for="client-name">
+                    Твоє ім'я
+                </label>
+
                 <input
                     type="text"
                     id="client-name"
@@ -228,21 +261,35 @@
                     autocomplete="name"
                     required
                 >
+
             </div>
 
+            <!-- PHONE -->
+
             <div class="form-field">
-                <label for="client-phone">Номер телефону</label>
+
+                <label for="client-phone">
+                    Номер телефону
+                </label>
+
                 <input
                     type="tel"
                     id="client-phone"
                     placeholder="+380 00 000 00 00"
                     autocomplete="tel"
+                    inputmode="tel"
                     required
                 >
+
             </div>
 
+            <!-- SERVICE -->
+
             <div class="form-field">
-                <label>Послуга</label>
+
+                <label id="service-label">
+                    Послуга
+                </label>
 
                 <div class="custom-select" id="service-select">
 
@@ -251,9 +298,18 @@
                         class="select-trigger"
                         id="service-trigger"
                         aria-expanded="false"
+                        aria-controls="service-options"
+                        aria-labelledby="service-label service-selected"
                     >
-                        <span id="service-selected">Обери послугу</span>
-                        <span class="select-arrow">⌄</span>
+
+                        <span id="service-selected">
+                            Обери послугу
+                        </span>
+
+                        <span class="select-arrow" aria-hidden="true">
+                            ⌄
+                        </span>
+
                     </button>
 
                     <div
@@ -263,12 +319,21 @@
                     ></div>
 
                 </div>
+
             </div>
 
-            <div class="form-field">
-                <label>Дата візиту</label>
+            <!-- CALENDAR -->
 
-                <div class="custom-calendar">
+            <div class="form-field">
+
+                <label id="calendar-label">
+                    Дата візиту
+                </label>
+
+                <div
+                    class="custom-calendar"
+                    aria-labelledby="calendar-label"
+                >
 
                     <div class="calendar-header">
 
@@ -276,22 +341,32 @@
                             type="button"
                             id="prev-month"
                             aria-label="Попередній місяць"
-                        >‹</button>
+                        >
+                            ‹
+                        </button>
 
                         <div class="calendar-heading">
+
                             <strong id="calendar-month"></strong>
-                            <span>ОБЕРИ ЗРУЧНИЙ ДЕНЬ</span>
+
+                            <span>
+                                ОБЕРИ ЗРУЧНИЙ ДЕНЬ
+                            </span>
+
                         </div>
 
                         <button
                             type="button"
                             id="next-month"
                             aria-label="Наступний місяць"
-                        >›</button>
+                        >
+                            ›
+                        </button>
 
                     </div>
 
-                    <div class="calendar-weekdays">
+                    <div class="calendar-weekdays" aria-hidden="true">
+
                         <span>ПН</span>
                         <span>ВТ</span>
                         <span>СР</span>
@@ -299,31 +374,46 @@
                         <span>ПТ</span>
                         <span>СБ</span>
                         <span>НД</span>
+
                     </div>
 
                     <div
                         class="calendar-days"
                         id="calendar-days"
+                        aria-label="Дні місяця"
                     ></div>
 
                     <div class="calendar-selected">
+
                         <span>ОБРАНА ДАТА</span>
+
                         <strong id="selected-date-label">
                             Дату ще не обрано
                         </strong>
+
                     </div>
 
                 </div>
+
             </div>
 
+            <!-- TIME -->
+
             <div class="form-field">
-                <label>Час візиту</label>
+
+                <label id="time-label">
+                    Час візиту
+                </label>
 
                 <div
                     class="time-grid"
                     id="time-grid"
+                    aria-labelledby="time-label"
                 ></div>
+
             </div>
+
+            <!-- SUBMIT -->
 
             <button
                 type="submit"
@@ -339,9 +429,15 @@
                 role="status"
             ></div>
 
+            <p style="color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center;">
+                Це демонстраційна версія сайту. Заявки поки не зберігаються та не надсилаються до барбершопу.
+            </p>
+
         </form>
 
     </section>
+
+    <!-- CONTACT -->
 
     <section id="contact" class="contact section">
 
@@ -361,9 +457,11 @@
 
 </main>
 
+<!-- FOOTER -->
+
 <footer class="footer">
 
-    <a href="#" class="logo">
+    <a href="#" class="logo" aria-label="GENTLEMEN — головна">
         GENTLEMEN<span>.</span>
     </a>
 
