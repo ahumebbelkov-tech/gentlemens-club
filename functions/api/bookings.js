@@ -39,6 +39,19 @@ function getKyivTime() {
     }).format(new Date());
 }
 
+function validDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return false;
+    }
+
+    const parsed = new Date(`${date}T00:00:00Z`);
+
+    return (
+        !Number.isNaN(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === date
+    );
+}
+
 export async function onRequestPost({ request, env }) {
     try {
         if (!env.DB) {
@@ -77,6 +90,7 @@ export async function onRequestPost({ request, env }) {
         const date = String(data.booking_date || "");
         const time = String(data.booking_time || "");
 
+        // Перевірка клієнта
         if (
             name.length < 2 ||
             name.length > 80 ||
@@ -91,6 +105,7 @@ export async function onRequestPost({ request, env }) {
             }, 400);
         }
 
+        // Перевірка послуги
         if (!SERVICES.has(serviceId)) {
             return json({
                 success: false,
@@ -99,24 +114,12 @@ export async function onRequestPost({ request, env }) {
             }, 400);
         }
 
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        // Перевірка дати
+        if (!validDate(date)) {
             return json({
                 success: false,
                 code: "INVALID_DATE",
                 error: "Некоректна дата запису."
-            }, 400);
-        }
-
-        const parsedDate = new Date(`${date}T00:00:00Z`);
-
-        if (
-            Number.isNaN(parsedDate.getTime()) ||
-            parsedDate.toISOString().slice(0, 10) !== date
-        ) {
-            return json({
-                success: false,
-                code: "INVALID_DATE",
-                error: "Такої календарної дати не існує."
             }, 400);
         }
 
@@ -128,6 +131,7 @@ export async function onRequestPost({ request, env }) {
             }, 400);
         }
 
+        // Перевірка робочого часу
         if (!WORKING_HOURS.has(time)) {
             return json({
                 success: false,
@@ -144,46 +148,75 @@ export async function onRequestPost({ request, env }) {
             }, 400);
         }
 
+        // Створюємо запис лише якщо день і час не заблоковані.
+        // Перевірка блокування та INSERT виконуються одним SQL-запитом.
         const id = crypto.randomUUID();
 
-        try {
-            await env.DB.prepare(`
-                INSERT INTO bookings (
-                    id,
-                    client_name,
-                    client_phone,
-                    service_id,
-                    booking_date,
-                    booking_time,
-                    status
-                )
-                VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
-            `)
-            .bind(
+        const result = await env.DB.prepare(`
+            INSERT INTO bookings (
                 id,
-                name,
-                phone,
-                serviceId,
-                date,
-                time
+                client_name,
+                client_phone,
+                service_id,
+                booking_date,
+                booking_time,
+                status
             )
-            .run();
+            SELECT ?, ?, ?, ?, ?, ?, 'confirmed'
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM schedule_blocks
+                WHERE block_date = ?
+                  AND (
+                      block_time = ?
+                      OR block_time IS NULL
+                  )
+            )
+        `)
+        .bind(
+            id,
+            name,
+            phone,
+            serviceId,
+            date,
+            time,
+            date,
+            time
+        )
+        .run();
 
-        } catch (error) {
-            const message = String(error.message || "");
+        // Якщо запис не створено, перевіряємо причину.
+        if (!result.meta || result.meta.changes === 0) {
+            const block = await env.DB.prepare(`
+                SELECT block_time
+                FROM schedule_blocks
+                WHERE block_date = ?
+                  AND (
+                      block_time = ?
+                      OR block_time IS NULL
+                  )
+                LIMIT 1
+            `)
+            .bind(date, time)
+            .first();
 
-            if (
-                message.includes("UNIQUE constraint failed") ||
-                message.includes("unique_active_booking_slot")
-            ) {
+            if (block) {
                 return json({
                     success: false,
-                    code: "SLOT_TAKEN",
-                    error: "Цей час щойно зайняли. Обери інший."
+                    code: block.block_time === null
+                        ? "DAY_BLOCKED"
+                        : "TIME_BLOCKED",
+                    error: block.block_time === null
+                        ? "На цю дату запис закритий."
+                        : "Цей час тимчасово заблокований."
                 }, 409);
             }
 
-            throw error;
+            return json({
+                success: false,
+                code: "BOOKING_FAILED",
+                error: "Не вдалося створити запис."
+            }, 500);
         }
 
         return json({
@@ -193,6 +226,19 @@ export async function onRequestPost({ request, env }) {
         }, 201);
 
     } catch (error) {
+        const message = String(error.message || "");
+
+        if (
+            message.includes("UNIQUE constraint failed") ||
+            message.includes("unique_active_booking_slot")
+        ) {
+            return json({
+                success: false,
+                code: "SLOT_TAKEN",
+                error: "Цей час щойно зайняли. Обери інший."
+            }, 409);
+        }
+
         console.error("Booking API error:", error);
 
         return json({
