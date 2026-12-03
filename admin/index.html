@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENTLEMEN'S CLUB | Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#eee;font-family:Arial,sans-serif;padding:24px}
+.container{max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+h1{font-size:25px;color:#e4c995;margin:0}
+.subtitle{color:#888;margin-top:8px;font-size:13px}
+.card{background:#151515;border:1px solid #35312a;border-radius:18px;padding:22px;margin-bottom:20px}
+h2{font-size:18px;margin:0 0 18px}
+input,button{font:inherit;border-radius:10px;padding:14px}
+input{width:100%;background:#0d0d0d;border:1px solid #444;color:white;margin:8px 0 14px}
+button{border:0;cursor:pointer;font-weight:bold}
+.primary{background:#dfc18d;color:#111;width:100%}
+.secondary{background:#292929;color:#eee}
+.danger{background:#542b2b;color:#fff;padding:10px 14px}
+.hidden{display:none!important}
+.message{color:#e5c58d;margin-top:12px;font-size:14px}
+.booking{background:#101010;border:1px solid #333;border-radius:14px;padding:17px;margin:12px 0}
+.booking-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.booking strong{color:#e5c58d}
+.details{color:#aaa;font-size:14px;line-height:1.8;margin:12px 0}
+.status{font-size:12px;color:#8ed39b}
+.cancelled{color:#999}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:150px;margin:0}
+.toolbar button{padding:12px 18px}
+.empty{color:#888;text-align:center;padding:30px}
+#logout{width:auto}
+@media(max-width:500px){body{padding:15px}.booking-top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<div>
+<h1>GENTLEMEN'S CLUB</h1>
+<div class="subtitle">ADMINISTRATION PANEL</div>
+</div>
+<button id="logout" class="secondary hidden">Вийти</button>
+</header>
+
+<section id="login" class="card">
+<h2>Вхід адміністратора</h2>
+<label for="password">Пароль адміністратора</label>
+<input id="password" type="password" placeholder="Введіть пароль">
+<button id="loginButton" class="primary">Увійти</button>
+<div id="loginMessage" class="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Записи клієнтів</h2>
+<div class="toolbar">
+<input id="dateFilter" type="date">
+<button id="filterButton" class="primary" style="width:auto">Знайти</button>
+<button id="allButton" class="secondary">Усі</button>
+</div>
+<div id="message" class="message"></div>
+</div>
+
+<div class="card">
+<div id="bookings">
+<div class="empty">Завантаження записів...</div>
+</div>
+</div>
+</section>
+
+</div>
+
+<script>
+const API = "/api/admin/bookings";
+
+let adminPassword = "";
+
+const loginSection = document.querySelector("#login");
+const dashboard = document.querySelector("#dashboard");
+const loginMessage = document.querySelector("#loginMessage");
+const message = document.querySelector("#message");
+const bookingsContainer = document.querySelector("#bookings");
+
+async function apiRequest(method = "GET", body = null, date = "") {
+    let url = API;
+
+    if (date) {
+        url += "?date=" + encodeURIComponent(date);
+    }
+
+    const options = {
+        method,
+        headers: {
+            "X-Admin-Password": adminPassword
+        }
+    };
+
+    if (body) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || "Помилка сервера");
+    }
+
+    return data;
+}
+
+async function login() {
+    const password = document.querySelector("#password").value;
+
+    if (!password) {
+        loginMessage.textContent = "Введіть пароль.";
+        return;
+    }
+
+    adminPassword = password;
+
+    try {
+        await apiRequest("GET");
+
+        loginSection.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        document.querySelector("#logout").classList.remove("hidden");
+
+        await loadBookings();
+
+    } catch (error) {
+        adminPassword = "";
+        loginMessage.textContent = "Невірний пароль або помилка: " + error.message;
+    }
+}
+
+async function loadBookings(date = "") {
+    bookingsContainer.innerHTML = '<div class="empty">Завантаження...</div>';
+    message.textContent = "";
+
+    try {
+        const data = await apiRequest("GET", null, date);
+        renderBookings(data.bookings || []);
+    } catch (error) {
+        bookingsContainer.innerHTML = "";
+        message.textContent = error.message;
+    }
+}
+
+function renderBookings(bookings) {
+    if (!bookings.length) {
+        bookingsContainer.innerHTML =
+            '<div class="empty">Записів не знайдено.</div>';
+        return;
+    }
+
+    bookingsContainer.innerHTML = bookings.map(booking => {
+        const active = booking.status === "confirmed";
+
+        const serviceNames = {
+            haircut: "Чоловіча стрижка",
+            beard: "Оформлення бороди",
+            combo: "Комплексний догляд"
+        };
+
+        const date = escapeHTML(booking.booking_date);
+        const time = escapeHTML(booking.booking_time);
+        const name = escapeHTML(booking.client_name);
+        const phone = escapeHTML(booking.client_phone);
+        const service = serviceNames[booking.service_id] || escapeHTML(booking.service_id);
+
+        return `
+            <article class="booking">
+                <div class="booking-top">
+                    <strong>${name}</strong>
+                    <span class="${active ? "status" : "cancelled"}">
+                        ${active ? "Підтверджено" : "Скасовано"}
+                    </span>
+                </div>
+
+                <div class="details">
+                    Дата: ${date}<br>
+                    Час: ${time}<br>
+                    Послуга: ${service}<br>
+                    Телефон: ${phone}
+                </div>
+
+                ${active ? `
+                    <button class="danger" data-cancel="${escapeHTML(booking.id)}">
+                        Скасувати запис
+                    </button>
+                ` : ""}
+            </article>
+        `;
+    }).join("");
+
+    bookingsContainer.querySelectorAll("[data-cancel]").forEach(button => {
+        button.addEventListener("click", () => cancelBooking(button.dataset.cancel));
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function cancelBooking(bookingId) {
+    if (!confirm("Скасувати цей запис?")) return;
+
+    try {
+        await apiRequest("PATCH", { bookingId });
+
+        message.textContent = "Запис скасовано.";
+        await applyFilter();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function applyFilter() {
+    const date = document.querySelector("#dateFilter").value;
+    await loadBookings(date);
+}
+
+document.querySelector("#loginButton").addEventListener("click", login);
+
+document.querySelector("#password").addEventListener("keydown", event => {
+    if (event.key === "Enter") login();
+});
+
+document.querySelector("#filterButton").addEventListener("click", applyFilter);
+
+document.querySelector("#allButton").addEventListener("click", () => {
+    document.querySelector("#dateFilter").value = "";
+    loadBookings();
+});
+
+document.querySelector("#logout").addEventListener("click", () => {
+    adminPassword = "";
+    document.querySelector("#password").value = "";
+    dashboard.classList.add("hidden");
+    loginSection.classList.remove("hidden");
+    document.querySelector("#logout").classList.add("hidden");
+});
+</script>
+</body>
+</html>
